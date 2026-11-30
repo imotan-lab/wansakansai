@@ -3534,7 +3534,7 @@
   },
   {
     "id": "hashiguiiwa",
-    "lastChecked": "2026-10-27",
+    "lastChecked": "2026-12-01",
     "name": "橋杭岩",
     "address": "和歌山県東牟婁郡串本町鬮野川1549-8",
     "lat": 33.488099,
@@ -12342,7 +12342,7 @@
   },
   {
     "id": "tajima-kogen-botanical-garden",
-    "lastChecked": "2026-11-30",
+    "lastChecked": "2026-12-01",
     "name": "但馬高原植物園",
     "address": "兵庫県美方郡香美町村岡区和池709",
     "lat": 35.421008,
@@ -12418,7 +12418,7 @@
   },
   {
     "id": "hamasaka-sun-beach",
-    "lastChecked": "2026-11-30",
+    "lastChecked": "2026-12-01",
     "name": "浜坂県民サンビーチ",
     "address": "兵庫県美方郡新温泉町芦屋",
     "lat": 35.628678,
@@ -12475,7 +12475,7 @@
   },
   {
     "id": "yamayoshi-shunsen-ichiba",
-    "lastChecked": "2026-11-30",
+    "lastChecked": "2026-12-01",
     "name": "ヤマヨシ 旬鮮市場",
     "address": "兵庫県豊岡市城崎町来日1-1",
     "lat": 35.603441,
@@ -12583,7 +12583,6 @@
       "small-dog-only"
     ],
     "rakutenHotelId": "40728",
-    "jalanYadId": "331372",
     "images": [
       "images/spots/bekkan-kawanatsu/1.jpg",
       "images/spots/bekkan-kawanatsu/2.jpg",
