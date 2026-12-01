@@ -3753,9 +3753,9 @@
   },
   {
     "id": "kuroshio-park",
-    "lastChecked": "2026-10-28",
+    "lastChecked": "2026-12-02",
     "name": "黒潮公園",
-    "address": "和歌山県新宮市三輪崎300",
+    "address": "和歌山県新宮市三輪崎3000",
     "lat": 33.690116,
     "lng": 135.982465,
     "category": "park",
@@ -12342,7 +12342,7 @@
   },
   {
     "id": "tajima-kogen-botanical-garden",
-    "lastChecked": "2026-12-01",
+    "lastChecked": "2026-12-02",
     "name": "但馬高原植物園",
     "address": "兵庫県美方郡香美町村岡区和池709",
     "lat": 35.421008,
@@ -12418,7 +12418,7 @@
   },
   {
     "id": "hamasaka-sun-beach",
-    "lastChecked": "2026-12-01",
+    "lastChecked": "2026-12-02",
     "name": "浜坂県民サンビーチ",
     "address": "兵庫県美方郡新温泉町芦屋",
     "lat": 35.628678,
@@ -12475,7 +12475,7 @@
   },
   {
     "id": "yamayoshi-shunsen-ichiba",
-    "lastChecked": "2026-12-01",
+    "lastChecked": "2026-12-02",
     "name": "ヤマヨシ 旬鮮市場",
     "address": "兵庫県豊岡市城崎町来日1-1",
     "lat": 35.603441,
