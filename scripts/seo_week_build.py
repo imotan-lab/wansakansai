@@ -8,6 +8,7 @@
   --pages    Search Console ページ（今週・前の週・直近28日）
   --ga4      GA4（無ければ省略可。省略・期間違いならGA4の欄は「取れず」になる）
   --actions  前にやったことの記録（Documents/wansakansai/weekly_actions.json）
+  --updates  Googleの検索順位の更新の一覧（scripts/google_ranking_updates.py の出力。無ければ省略可＝「取れず」）
 出力: --out に data JSON。標準出力に [key] と [check] の行。
 
 検算（合わなければ終了コード1。数字を作らないため）:
@@ -31,13 +32,38 @@ THEME = {"koyo": "紅葉", "sakura": "桜", "dogrun": "ドッグラン", "dogrun
 def load_csv(p):
     rows = {}
     for r in csv.DictReader(io.open(p, encoding="utf-8-sig")):
-        rows[dt.date.fromisoformat(r["date"].strip().replace("/", "-"))] = (int(r["clicks"]), int(r["impressions"]))
+        try:
+            pos = float(r.get("position") or "")
+        except ValueError:
+            pos = None
+        rows[dt.date.fromisoformat(r["date"].strip().replace("/", "-"))] = (int(r["clicks"]), int(r["impressions"]), pos)
     return rows
 
 
 def total(rows, a, b):
     sel = [v for d, v in rows.items() if a <= d <= b]
-    return {"days": len(sel), "clicks": sum(v[0] for v in sel), "impressions": sum(v[1] for v in sel)}
+    out = {"days": len(sel), "clicks": sum(v[0] for v in sel), "impressions": sum(v[1] for v in sel)}
+    # 平均の順位（表示回数で重みづけ。数字が大きいほど検索結果の下）。2026-12-08 追加:
+    # 11月の減少は順位がそろって下がったのが手がかりだった（クリックだけ見ていると季節や外出の量と取り違える）
+    w = [(v[1], v[2]) for v in sel if v[2] is not None and v[1]]
+    out["position"] = round(sum(i * p for i, p in w) / sum(i for i, _ in w), 1) if w else None
+    return out
+
+
+def updates_overlap(items, period):
+    """Google の更新（begin〜end）のうち、各比較期間と1日でも重なるものの名前を返す。予告（begin 無し）は除く。"""
+    res = {}
+    for key, (a, b) in period.items():
+        hit = []
+        for u in items:
+            if not u.get("begin"):
+                continue
+            ub = u["begin"]
+            ue = u.get("end") or "9999-12-31"  # 進行中は今も続いている扱い
+            if ub <= b and ue >= a:
+                hit.append(u["name"])
+        res[key] = hit
+    return res
 
 
 def main():
@@ -46,6 +72,7 @@ def main():
     for k in ("csv", "queries", "pages", "actions", "out"):
         ap.add_argument("--" + k, required=True)
     ap.add_argument("--ga4")
+    ap.add_argument("--updates")  # scripts/google_ranking_updates.py の出力。無ければ「取れず」
     a = ap.parse_args()
 
     daily = load_csv(a.csv)
@@ -151,12 +178,49 @@ def main():
         },
         "actions_log": json.load(io.open(a.actions, encoding="utf-8")) if os.path.exists(a.actions) else [],
     }
+    # Google の順位の更新（公式のダッシュボード）。比べた期間と重なっていれば、順位の動きの原因の候補になる
+    upd_note = None
+    if a.updates and os.path.exists(a.updates):
+        try:
+            u = json.load(io.open(a.updates, encoding="utf-8"))
+            items = u["items"]
+            first12 = weeks12[0]["monday"]
+            recent = [x for x in items if (x.get("end") or "9999-12-31") >= first12 or x.get("state") != "完了"]
+            per = data["period"]
+            data["google_updates"] = {
+                "items": recent,
+                "overlap": updates_overlap(items, {"this_week": per["this_week"], "prev_week": per["prev_week"],
+                                                   "last28": per["last28"], "prev28": per["prev28"]}),
+                "source": u.get("source"), "fetched_at": u.get("fetched_at"),
+                "note": "Google が公式に発表した検索順位の大きな更新（日本時間の日付）。比べた期間と重なる更新があり、順位（gsc の position）"
+                        "がそろって動いた時は原因の候補になる。ただし重なっただけで原因とは言い切れない（推測として書く）。"
+                        "state が予告のものはまだ始まっていない（announced は予告した日）",
+            }
+        except (KeyError, TypeError, ValueError) as e:
+            upd_note = f"Googleの更新の一覧の形が想定と違うので使わない（{type(e).__name__}: {e}）"
+    else:
+        upd_note = "Googleの更新の一覧が無い（取れなかった）"
+    if upd_note:
+        data["google_updates"] = None
+        data["google_updates_note"] = upd_note
+    data["gsc"]["notes"].append("position は検索結果での平均の順位（表示回数で重みづけ）。数字が大きいほど下に出ている。"
+                                "クリックは季節や天気でも上下するが、順位がそろって下がる時は Google 側の評価が変わった疑いがある")
     json.dump(data, io.open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     pw = data["gsc"]["prev_week"]
     print(f"[key] 期間={mon:%m/%d}〜{sun:%m/%d} クリック={this['clicks']} 前週={pw['clicks']} "
           f"表示={this['impressions']} 人数={ga4['users'] if ga4 else '取れず'} 28日={data['gsc']['last28']['clicks']}/{data['gsc']['prev28']['clicks']}")
+    print(f"[key] 平均順位 今週={this['position']} 前週={pw['position']}")
+    if data.get("google_updates"):
+        ov = data["google_updates"]["overlap"]
+        print(f"[key] Googleの更新と重なり 今週={ov['this_week'] or 'なし'} 前週={ov['prev_week'] or 'なし'} "
+              f"28日={ov['last28'] or 'なし'} 前の28日={ov['prev28'] or 'なし'}")
+        pre = [x["name"] for x in data["google_updates"]["items"] if x.get("state") == "予告"]
+        if pre:
+            print(f"[key] Googleの更新の予告: {pre}")
     if ga4_note:
         print("[warn]", ga4_note)
+    if data.get("google_updates_note"):
+        print("[warn]", data["google_updates_note"])
     for x in ng:
         print("[check] NG", x)
     return 1 if ng else 0

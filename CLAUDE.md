@@ -248,6 +248,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - **★前にやったことの記録 `C:/Users/imao_/Documents/wansakansai/weekly_actions.json`★** 検索の数字に効きそうな変更（題名・構成・写真・新しいページ）をしたら、対話でもタスクでも1行足す（`date`・`what`・`check`）
 - **★数字を作らない★** 画面テキストを手で切り分けず `--expect-clicks` で検算。合わなければ `seo_week_build.py` が止める
 - **★1週間の増減だけで語らない★** 12週の棒グラフと直近4週間の比較を必ず載せる
+- **★順位がそろって動いたら、まず Google の更新と重なっていないかを見る（2026-12-08）★** `scripts/google_ranking_updates.py` が公式（検索ステータスダッシュボード）の一覧を取り、`seo_week_build.py --updates` が週ごとの平均順位と重なりをデータに入れる。11月の減少を「外出が減った週かも」と取り違えた（実際は11月のコアアップデートの途中でトップの順位が落ちていた）
 - **★PDF生成にPowerPointを使わない★**（matplotlib の PdfPages）
 - 累積CSVと記録はローカルのみなので毎回Dropboxへ退避。GA4のプロパティは「犬阪んさい」（`a388917488p530354793`）
 - **未着手**: Search Console・GA4 のAPI化（今はChrome未接続だとエラーメール）
