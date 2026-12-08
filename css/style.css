@@ -907,9 +907,18 @@ body.sheet-open {
   transform: rotate(-8deg);
 }
 
-/* 訪問メモの1文が無い時（並べ替えるトップの一覧）は、判子と文字を縦の真ん中でそろえる */
+/* 訪問メモの1文が無い時（並べ替えるトップの一覧）は枠で囲まず、判子と文字だけを並べる。
+   枠は1文を入れるためのもので、印だけを囲むと不自然（2026-12-08・運営者）。押せない情報は枠で囲まない決まりにも合わせる */
 .row-visit.no-memo {
+  display: flex;
+  width: fit-content;
   align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
 }
 
 .row-visit.no-memo .row-stamp {
