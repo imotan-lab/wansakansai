@@ -337,7 +337,7 @@
       $('emptyClear').addEventListener('click', clearAll);
       return;
     }
-    spotList.innerHTML = filtered.map(s => spotRowHTML(s, { distance: s._distance })).join('');
+    spotList.innerHTML = filtered.map(s => spotRowHTML(s, { distance: s._distance, memo: false })).join('');
   }
 
   // ===== 現在地 =====

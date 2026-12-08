@@ -306,10 +306,12 @@ function spotRowHTML(s, opts) {
   const dist = o.distance != null ? `<span class="row-dist">${formatDistance(o.distance)}</span>` : '';
   const fav = o.fav === false ? '' :
     `<button type="button" class="fav-btn${isFavorite(s.id) ? ' active' : ''}" data-id="${escapeHtml(s.id)}" aria-pressed="${isFavorite(s.id)}" aria-label="${escapeHtml(s.name)}をお気に入りに入れる">${HEART_ICON}</button>`;
+  // 訪問メモの1文は、並べ替えるトップの一覧（app.js が memo: false を渡す）では出さない。
+  // お気に入り・テーマ別（generate_theme_pages.py）・詳細ページには残す（2026-12-08・運営者「ソートするページでは不要ってだけ」）
   const v = Array.isArray(s.visit) ? s.visit[0] : s.visit;
-  const memo = v && v.note ? `<span class="row-memo">${escapeHtml(v.note)}</span>` : '';
+  const memo = o.memo !== false && v && v.note ? `<span class="row-memo">${escapeHtml(v.note)}</span>` : '';
   const visited = s.visited
-    ? `<p class="row-visit"><img src="${base}images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">運営者が訪問${memo}</p>` : '';
+    ? `<p class="row-visit${memo ? '' : ' no-memo'}"><img src="${base}images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">運営者が訪問${memo}</p>` : '';
   const excerpt = o.excerpt ? `<p class="row-excerpt">${escapeHtml(o.excerpt)}</p>` : '';
   return `<article class="spot-row${s.visited ? ' is-visited' : ''}${has('stay-only') ? ' is-stay' : ''}">
   <div class="row-head"><h2 class="row-name"><a href="${base}spots/${encodeURIComponent(s.id)}.html" class="row-link">${escapeHtml(s.name)}</a></h2>${fav}</div>

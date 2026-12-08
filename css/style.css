@@ -907,6 +907,15 @@ body.sheet-open {
   transform: rotate(-8deg);
 }
 
+/* 訪問メモの1文が無い時（並べ替えるトップの一覧）は、判子と文字を縦の真ん中でそろえる */
+.row-visit.no-memo {
+  align-items: center;
+}
+
+.row-visit.no-memo .row-stamp {
+  grid-row: auto;
+}
+
 .row-memo {
   display: -webkit-box;
   -webkit-line-clamp: 2;
