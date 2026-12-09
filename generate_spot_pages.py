@@ -865,6 +865,10 @@ def main():
     import generate_theme_pages
     generate_theme_pages.build(spots)
 
+    # 運営者が行ったスポットを写真と訪問メモで紹介するページ visited.html も作り直す（2026-12-09）
+    import generate_visited_page
+    generate_visited_page.build(spots)
+
 
 if __name__ == "__main__":
     main()

@@ -77,6 +77,8 @@ static_pages = [
     {"loc": f"{BASE_URL}/privacy.html", "changefreq": "yearly",  "priority": "0.3"},
     {"loc": f"{BASE_URL}/about.html",   "changefreq": "monthly", "priority": "0.5"},
     {"loc": f"{BASE_URL}/editorial.html", "changefreq": "monthly", "priority": "0.5"},
+    # 運営者が行ったスポットを写真と訪問メモで紹介するページ（generate_visited_page.py が生成）
+    {"loc": f"{BASE_URL}/visited.html", "changefreq": "weekly", "priority": "0.8"},
     # 全スポットの静的一覧（generate_spot_pages.py が生成）。全スポットページへの
     # 静的リンクを持つクロール経路のハブなので優先度を高めに置く
     {"loc": f"{BASE_URL}/spots/index.html", "changefreq": "weekly", "priority": "0.9"},
