@@ -209,6 +209,13 @@ img {
   color: var(--color-text);
 }
 
+/* 「運営者が実際に行った場所」→ visited.html。灰色の文の中で色だけだと見分けにくいので下線を付ける（2026-12-09） */
+.intro .lede a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ===== 検索 ===== */
 .search-box {
   position: relative;
