@@ -1386,6 +1386,20 @@ body.sheet-open {
   margin: 0 0 8px;
 }
 
+/* 訪問メモの下の「運営者が行ったほかの場所も見る」→ visited.html（2026-12-09）。押せる高さを44pxに取る */
+.detail-visit-more {
+  margin: 0;
+}
+
+.detail-visit-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* 掲載情報の最終確認日（2026-10-10） */
 .detail-checked {
   margin: 14px 0 0;

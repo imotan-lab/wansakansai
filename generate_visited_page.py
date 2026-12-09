@@ -257,6 +257,7 @@ def build(spots):
   <footer class="site-footer">
     <div class="footer-nav">
       <a href="index.html">トップ</a>
+      <a href="visited.html">運営者が行った所</a>
       <a href="themes/index.html">テーマ別で探す</a>
       <a href="danger.html">危険情報</a>
       <a href="favorites.html">お気に入り</a>

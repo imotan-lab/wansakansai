@@ -39,6 +39,7 @@ STATIC_FOOTER = """  <!-- 静的フッター: クローラーに内部リンク�
   <footer class="site-footer">
     <div class="footer-nav">
       <a href="../index.html">トップ</a>
+      <a href="../visited.html">運営者が行った所</a>
       <a href="../themes/index.html">テーマ別で探す</a>
       <a href="../danger.html">危険情報</a>
       <a href="../favorites.html">お気に入り</a>
@@ -461,6 +462,8 @@ def build_visit_html(spot: dict) -> str:
         if d:
             parts.append(f'<p class="detail-visit-date">{d}に愛犬と訪問</p>')
         parts.append(f'<p class="detail-visit-note">{html.escape(x["note"])}</p>')
+    # 運営者が行ったほかの場所の一覧へ（2026-12-09。js/spot.js の visitMemoHtml と同じ）
+    parts.append('<p class="detail-visit-more"><a href="../visited.html">運営者が行ったほかの場所も見る（写真と訪問メモ）</a></p>')
     return '<div class="detail-visit">\n          <h3>運営者の訪問メモ</h3>\n          ' + "\n          ".join(parts) + "\n        </div>"
 
 
@@ -658,7 +661,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026120901">
+  <link rel="stylesheet" href="../css/style.css?v=2026120902">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -674,8 +677,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
 
 {STATIC_FOOTER}
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
-  <script src="../js/common.js?v=2026120801"></script>
-  <script src="../js/spot.js?v=2026112504"></script>
+  <script src="../js/common.js?v=2026120901"></script>
+  <script src="../js/spot.js?v=2026120901"></script>
 </body>
 </html>
 '''
@@ -772,7 +775,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026120901">
+  <link rel="stylesheet" href="../css/style.css?v=2026120902">
 </head>
 <body>
 
@@ -788,7 +791,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026120801"></script>
+  <script src="../js/common.js?v=2026120901"></script>
   <script>
     renderHeader('spots');
     renderFooter();

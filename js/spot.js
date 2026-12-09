@@ -38,6 +38,7 @@ function visitMemoHtml(spot) {
         ${jaDate(v.date) ? `<p class="detail-visit-date">${jaDate(v.date)}に愛犬と訪問</p>` : ''}
         <p class="detail-visit-note">${escapeHtml(v.note)}</p>
       `).join('')}
+      <p class="detail-visit-more"><a href="${getBasePath()}visited.html">運営者が行ったほかの場所も見る（写真と訪問メモ）</a></p>
     </div>`;
 }
 

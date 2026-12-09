@@ -103,6 +103,8 @@ function resolveNavHref(href, base) {
 // トップページ上部に導線を置いたため footerOnly でフッターのみ掲載（内部リンクは維持）。
 const SITE_NAV = [
   { href: 'index.html', label: 'トップ', id: 'home', footerOnly: true },
+  // 運営者が行ったスポットを写真と訪問メモで紹介するページ（2026-12-09・運営者が選んでヘッダーにも出す）
+  { href: 'visited.html', label: '運営者が行った所', id: 'visited' },
   { href: 'themes/index.html', label: 'テーマ別で探す', id: 'themes', footerOnly: true },
   { href: 'danger.html', label: '危険情報', id: 'danger', footerOnly: true },
   { href: 'favorites.html', label: 'お気に入り', id: 'favorites' },
