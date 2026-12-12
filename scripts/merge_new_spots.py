@@ -1,7 +1,7 @@
 """検証の済んだ新規スポットJSONを data/spots.json に取り込む。
 
 使い方:
-  python scripts/merge_new_spots.py --check a.json b.json      # 取り込まずに検査だけ
+  python scripts/merge_new_spots.py a.json b.json              # 取り込まずに検査だけ（--apply を付けない。--check という指定は無い）
   python scripts/merge_new_spots.py --apply a.json b.json      # 末尾に追加して保存
   python scripts/merge_new_spots.py --apply --visited-ok a.json  # 運営者が泊まった宿など
 
