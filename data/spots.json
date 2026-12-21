@@ -407,9 +407,9 @@
       "free": true,
       "fee": ""
     },
-    "visited": false,
+    "visited": true,
     "remarks": "高島市マキノ町、約2.4kmにわたり約500本のメタセコイアが連なる絶景並木道。マキノ高原へのアプローチ道として知られ、新緑・紅葉・雪景色と四季折々の表情が楽しめる。とくに紅葉の見頃（例年11月下旬〜12月上旬）が人気。リード着用で並木道を犬と散歩できる（マキノピックランドの建物や果樹園エリアはペット不可）。カフェやレストラン、農産物直売を備えるピックランドの無料駐車場（230台、24時間開放）を利用。紅葉期は朝から混雑し、路上駐停車は厳禁。",
-    "imageUrl": "",
+    "imageUrl": "images/spots/makino-metasequoia/1.jpg",
     "officialUrl": "https://pic-land.com/",
     "aliases": [
       "マキノ メタセコイア並木",
@@ -419,7 +419,31 @@
     ],
     "tags": [
       "koyo"
-    ]
+    ],
+    "images": [
+      "images/spots/makino-metasequoia/1.jpg",
+      "images/spots/makino-metasequoia/2.jpg",
+      "images/spots/makino-metasequoia/3.jpg",
+      "images/spots/makino-metasequoia/4.jpg",
+      "images/spots/makino-metasequoia/5.jpg",
+      "images/spots/makino-metasequoia/6.jpg",
+      "images/spots/makino-metasequoia/7.jpg",
+      "images/spots/makino-metasequoia/8.jpg"
+    ],
+    "captions": [
+      "紅葉の並木。並木の外側の芝生から（2026年12月上旬）",
+      "並木沿いの歩道。車道とは縁石で分かれている",
+      "並木の端の横断歩道と歩道の入口",
+      "「新・日本の街路樹百景」の石碑",
+      "マキノピックランドの案内図",
+      "マキノピックランドの建物と駐車場",
+      "ピックランドの駐車場の入口。紅葉の時期は誘導員が案内していた（2026年12月）",
+      "紅葉の時期の有料の臨時駐車場（2026年12月）"
+    ],
+    "visit": {
+      "date": "2026-12-05",
+      "note": "紅葉の時期の土曜日、混雑を見越して来た方面にあった有料の臨時駐車場に停め、運営者の愛犬、チワワのこつぶを行きはカートに乗せ、帰りは並木沿いの歩道を歩かせました。朝9時半ごろはまだ人が少なく、10時を過ぎるとどんどん人が増えていきました。"
+    }
   },
   {
     "id": "biwako-valley",
