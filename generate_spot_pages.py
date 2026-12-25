@@ -495,7 +495,7 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
         thumbs_html = ""
         if len(images) > 1:
             thumbs_html = '\n          <div class="spot-gallery-thumbs">' + "".join(
-                '<img src="{}" alt="" width="72" height="54" class="spot-gallery-thumb{}">'.format(
+                '<img src="{}" onerror="this.onerror=null;this.src=this.src.replace(\'/thumb/\',\'/\')" alt="" width="72" height="54" class="spot-gallery-thumb{}">'.format(
                     html.escape("../" + thumb_path(i)), " active" if n == 0 else "") for n, i in enumerate(images)) + "</div>"
         gallery_html = f'''<div class="spot-gallery">
           <div class="spot-gallery-main">
@@ -598,6 +598,7 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
           <h1 class="spot-detail-title">{name}</h1>
         </div>
         <p class="spot-detail-address">{address}</p>
+        {build_wait_html(spot)}
 
         <div class="detail-info-list">
           <div class="detail-info-item">
@@ -624,6 +625,27 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
         {"".join(b for b in (build_visit_html(spot), build_checked_html(spot)) if b)}
         {build_nearby_html(spot, all_spots or [])}
       </div>'''
+
+
+def build_wait_html(spot: dict) -> str:
+    """お気に入りのボタンと地図の場所を、js が動く前から取っておく（2026-12-26）。
+    js があとから入れると、駐車場などの欄が350pxほど押し下げられるため。形は js/spot.js と同じ。
+    地図そのものは js が入れる。データを読めなかった時は js が data-wait の付いた物を消す"""
+    js = (PROJECT_DIR / "js" / "common.js").read_text(encoding="utf-8")
+    heart = re.search(r"const HEART_ICON = '(<svg.*?</svg>)'", js).group(1)
+    out = f'<button class="detail-fav-btn" data-wait disabled>\n          {heart}<span>お気に入りに追加</span>\n        </button>'
+    pk = spot.get("parking") or {}
+    pin = isinstance(pk.get("lat"), (int, float)) and isinstance(pk.get("lng"), (int, float))
+    lat, lng = (pk["lat"], pk["lng"]) if pin else (spot.get("lat"), spot.get("lng"))
+    if isinstance(lat, (int, float)) and isinstance(lng, (int, float)):
+        note = "地図のピンは駐車場の位置" if pin else "地図のピンはスポットのおおよその位置"
+        out += f'''
+        <div class="spot-map" data-wait></div>
+        <p class="spot-map-note">
+          <span data-wait>{note}</span>
+          <a class="spot-map-link" href="https://www.google.com/maps/search/?api=1&amp;query={lat}%2C{lng}" target="_blank" rel="noopener">Googleマップで開く</a>
+        </p>'''
+    return out
 
 
 def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> str:
@@ -669,7 +691,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122602">
+  <link rel="stylesheet" href="../css/style.css?v=2026122603">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -685,8 +707,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
 
 {STATIC_FOOTER}
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
-  <script src="../js/common.js?v=2026122602"></script>
-  <script src="../js/spot.js?v=2026122602"></script>
+  <script src="../js/common.js?v=2026122603"></script>
+  <script src="../js/spot.js?v=2026122603"></script>
 </body>
 </html>
 '''
@@ -782,7 +804,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122602">
+  <link rel="stylesheet" href="../css/style.css?v=2026122603">
 </head>
 <body>
 
@@ -798,7 +820,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026122602"></script>
+  <script src="../js/common.js?v=2026122603"></script>
   <script>
     renderHeader('spots');
     renderFooter();
@@ -821,7 +843,7 @@ def make_thumbs(spots):
         for img in s.get("images") or []:
             src, dst = PROJECT_DIR / img, PROJECT_DIR / thumb_path(img)
             want.add(dst)
-            if not src.is_file() or dst.is_file():
+            if not src.is_file() or (dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime):
                 continue
             from PIL import Image
             dst.parent.mkdir(exist_ok=True)
@@ -844,7 +866,7 @@ def write_top(spots):
         p = prefecture(s.get("address"))
         if p != "その他":
             counts[p] = counts.get(p, 0) + 1
-    btns = "".join('<button type="button" class="filter-btn pref-btn" data-pref="{}" aria-pressed="false">{}<span class="pref-n">{}</span></button>'.format(
+    btns = "".join('<button type="button" class="filter-btn pref-btn" data-pref="{}" aria-pressed="false" disabled>{}<span class="pref-n">{}</span></button>'.format(
         p, re.sub(r"[府県]$", "", p), n) for p, n in counts.items())
     top = PROJECT_DIR / "index.html"
     text = old = top.read_bytes().decode("utf-8")

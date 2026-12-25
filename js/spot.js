@@ -70,6 +70,8 @@ function lastCheckedHtml(spot) {
   // spots/{id}.html には住所・備考などが生HTMLで入っている。読み込みに失敗した時は、
   // それを消さずにそのまま残す（電波の悪い出先で本文が消えていた・2026-12-26）
   const showMessage = (text) => {
+    // 地図とお気に入りのボタンは js が動いてから使える物なので、使えない時は場所ごと消す
+    container.querySelectorAll('[data-wait]').forEach(el => el.remove());
     if (!container.querySelector('.spot-detail')) {
       container.innerHTML = '<div class="empty-state"><p>' + text + '</p></div>';
     }
@@ -193,6 +195,7 @@ function lastCheckedHtml(spot) {
     // 画像の alt にも使う。generate_spot_pages.py の同じ処理と揃えること
     const captions = Array.isArray(spot.captions) ? spot.captions : [];
     const capOf = i => (typeof captions[i] === 'string' ? captions[i].trim() : '');
+    // 小さい写真が無い時は、onerror で元の写真に替える。
     // 見出しの小さい写真。generate_spot_pages.py が images/spots/{フォルダ}/thumb/ に作る
     const thumbOf = img => img.replace(/([^/]+)$/, 'thumb/$1');
     let galleryHtml = '';
@@ -209,7 +212,7 @@ function lastCheckedHtml(spot) {
           ${captions.length ? `<p class="spot-gallery-caption" id="galleryCaption">${escapeHtml(capOf(0))}</p>` : ''}
           ${images.length > 1 ? `
             <div class="spot-gallery-thumbs">
-              ${images.map((img, i) => `<img src="${thumbOf(img)}" alt="" width="72" height="54" class="spot-gallery-thumb${i === 0 ? ' active' : ''}" data-index="${i}">`).join('')}
+              ${images.map((img, i) => `<img src="${thumbOf(img)}" onerror="this.onerror=null;this.src=this.src.replace('/thumb/','/')" alt="" width="72" height="54" class="spot-gallery-thumb${i === 0 ? ' active' : ''}" data-index="${i}">`).join('')}
             </div>
           ` : ''}
         </div>
@@ -353,12 +356,6 @@ function lastCheckedHtml(spot) {
 
       prevBtn.addEventListener('click', () => showImage((currentIndex - 1 + images.length) % images.length));
       nextBtn.addEventListener('click', () => showImage((currentIndex + 1) % images.length));
-      // 小さい写真が無い時は元の写真で出す
-      thumbs.forEach((t, i) => {
-        const full = () => { if (t.src !== new URL(images[i], location.href).href) t.src = images[i]; };
-        t.addEventListener('error', full, { once: true });
-        if (t.complete && !t.naturalWidth) full();
-      });
       thumbs.forEach(t => t.addEventListener('click', () => showImage(Number(t.dataset.index))));
 
       // スワイプでも写真を切り替える（2026-11-25・運営者の依頼）。

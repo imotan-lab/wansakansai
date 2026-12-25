@@ -243,10 +243,20 @@ function isFavorite(spotId) {
 // 別のスポットのもっと長い名前の一部としてしか出てこない名前は、一致に数えない。
 function spotsMatchingText(allSpots, text) {
   // 2文字以下の名前（わず・御所・美山など）は別の言葉や別の土地にも当たるので、
-  // そのスポットの市町村の名前も文に出ている時だけ数える（2026-12-26）
+  // そのスポットの市町村の名前も文に出ている時だけ数える（2026-12-26）。
+  // 「東大阪市」を「大阪市」と読まないよう、もっと長い市町村名は先に除いて見る
+  const townOf = s => spotCity(s.address).replace(/^.+郡/, '').replace(/市.+区$/, '市');
+  const towns = [...new Set(allSpots.map(townOf).filter(Boolean))];
+  const inTown = (s) => {
+    const town = townOf(s);
+    if (!town) return false;
+    let rest = text;
+    towns.filter(t => t !== town && t.includes(town)).forEach(t => { rest = rest.split(t).join('／'); });
+    return rest.includes(town);
+  };
   const hits = allSpots
     .map(s => ({ s, names: [s.name, ...(s.aliases || [])].filter(n => n && text.includes(n)
-      && (n.length > 2 || text.includes(spotCity(s.address).replace(/^.+郡/, '').replace(/市.+区$/, '市')))) }))
+      && (n.length > 2 || inTown(s))) }))
     .filter(h => h.names.length);
   return hits
     .filter(h => h.names.some(n => !hits.some(o => o !== h && o.names.some(m => m.length > n.length && m.includes(n)))))

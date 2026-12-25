@@ -6,7 +6,14 @@
   renderHeader('home');
   renderFooter();
 
-  const spots = await loadJSON('data/spots.json');
+  let spots;
+  try {
+    spots = await loadJSON('data/spots.json');
+  } catch (e) {
+    console.error(e);
+    document.getElementById('spotList').innerHTML = '<div class="empty-state"><p>スポットを読み込めませんでした。電波の良い所で開き直すか、<a href="spots/index.html">全スポット一覧</a>をご覧ください。</p></div>';
+    return;
+  }
   let userLat = null;
   let userLng = null;
   const activePrefs = new Set();
