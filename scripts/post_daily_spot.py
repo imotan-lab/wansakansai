@@ -109,7 +109,8 @@ def interval_factor(days) -> float:
         return 0.25
     if days < 90:
         return 0.5
-    return 0.75
+    # 半年より前の投稿は、まだ投稿していないのと同じに扱う（履歴を消さなくなる前と同じ選び方）
+    return 0.75 if days <= 180 else 1.0
 
 
 def last_posted_pref(history: dict, spots_by_id: dict) -> str:

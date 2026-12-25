@@ -89,7 +89,8 @@ def main() -> int:
             or kw in str(x.get("text_full", ""))]
 
     if not hits:
-        print(f"「{kw}」のX投稿履歴: なし（Xに残っていないので削除して問題なし）")
+        first = min(x.get("date", "?") for x in hist)[:10]
+        print(f"「{kw}」のX投稿履歴: なし（調べた範囲は {first} 以降の{len(hist)}件）")
         return 0
 
     print(f"★「{kw}」のX投稿履歴: {len(hits)}件")

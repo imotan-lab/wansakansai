@@ -12,7 +12,7 @@ import random
 import re
 import sys
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime
 from pathlib import Path
 from urllib.request import urlopen, Request
 from urllib.error import URLError
@@ -199,19 +199,14 @@ def days_since_last_post(history: dict, spot_id: str) -> int | None:
 
 
 def record_post(history: dict, spot_id: str, post_type: str, text: str):
-    """投稿履歴に1件追加し、古いエントリを整理する。"""
+    """投稿履歴に1件追加する。古い分も消さない（2026-12-26）。
+    スポットを消す前に「Xに投稿が残っていないか」をこの履歴で確かめるため。1年で170KBほど"""
     history.setdefault("posts", []).append({
         "spot_id": spot_id,
         "post_type": post_type,
         "date": datetime.now().isoformat(timespec="seconds"),
         "text_preview": text[:60],
     })
-    # 180日以上前は削除（履歴肥大化防止）
-    cutoff = date.today() - timedelta(days=180)
-    history["posts"] = [
-        p for p in history["posts"]
-        if datetime.fromisoformat(p["date"]).date() >= cutoff
-    ]
 
 
 # ---- 文面バリエーション ----

@@ -67,16 +67,27 @@ def main():
             pg.goto(a.url, wait_until="domcontentloaded", timeout=60000)
             pg.wait_for_timeout(5000)
 
-            # プロフィール文は「続きを読む」を押すと全文が出る。押せなくても止めない
+            # 登録・ログインを勧める窓がかぶさって下のボタンが押せないので、先に閉じる（2026-12-26）
             try:
-                btn = pg.get_by_text("続きを読む", exact=False).first
-                if btn.is_visible(timeout=3000):
-                    btn.click(timeout=3000)
+                dlg = pg.locator('[role="dialog"]')
+                if dlg.count():
+                    dlg.first.locator('[aria-label="閉じる"]').first.click(timeout=3000)
+                    pg.wait_for_timeout(800)
+            except Exception as e:
+                print(f"[warn] かぶさった窓を閉じられない: {str(e).splitlines()[0]}")
+
+            # プロフィール文は「続きを読む」を押すと全文が出る。押せなくても止めない
+            more = pg.locator("header, main").get_by_text("続きを読む", exact=True)
+            try:
+                if more.count():
+                    more.first.click(timeout=3000)
                     pg.wait_for_timeout(1500)
-            except Exception:
-                pass
+            except Exception as e:
+                print(f"[warn] 「続きを読む」を押せない: {str(e).splitlines()[0]}")
 
             text = pg.inner_text("body")
+            if "続きを読む" in text:
+                print("[warn] プロフィール文は途中まで（「続きを読む」が残っている）。定休日・営業時間は Chrome で原文を確かめること")
             f = out / "profile.txt"
             f.write_text(text, encoding="utf-8")
             saved.append(f)
