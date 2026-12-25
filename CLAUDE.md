@@ -265,7 +265,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
   - **★X投稿の本文に細かい利用条件は入れない（2026-09-18・ユーザー方針）★** 抱っこ・カートのみ、有料化の予告、開園期間のような条件はサイトに書いてあればよい。**Xはサイトを見てもらうための足がかり**であって、情報の完成形ではない。投稿文に条件が無いことを「要判断」として人に回さない
   - **危険情報の「更新」の投稿は、その項目の前回の投稿と文面が同じなら出さない（2026-12-25・運営者決定）**。場所は括弧の中身だけ落として縮め、府県が複数なら #関西わんこ にする（細部は docs/x_automation.md）
 - **★投稿スクリプトは起動し直さないこと★** 投稿前にランダム遅延（0〜60分）が入るため、Bashのバックグラウンド実行が10分あたりで打ち切られたように見えるが**プロセスは生きている**。起動し直すと二重投稿になりうる。状態はstdoutログの `Posting jitter:` / `[post jitter]` の行と `tasklist` で確認する
-- 投稿ライブラリは `C:/Users/imao_/.claude/x_poster.py`、認証は専用プロファイル `C:/Users/imao_/.claude/x_chrome_profile`（port 9222）のCookie。失効したら専用Chromeで手で再ログインする。**細部は `docs/x_automation.md`**
+- 投稿ライブラリは `C:/Users/imao_/.claude/x_poster.py`、認証は専用プロファイル `C:/Users/imao_/.claude/x_chrome_profile_wansakansai`（port 9222）のCookie。失効したら専用Chromeで手で再ログインする。**細部は `docs/x_automation.md`**
 
 
 ## 危険情報とスポットの連動

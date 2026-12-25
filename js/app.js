@@ -258,7 +258,7 @@
     // 一覧の見出しへ送り、閉じ終わったらフォーカスもそこへ（ボタンへ戻すと画面が上へ引き戻されるため）
     const head = $('listHead');
     closePanel(head);
-    head.scrollIntoView({ behavior: noMotion() ? 'auto' : 'smooth', block: 'start' });
+    head.scrollIntoView({ behavior: noMotion() ? 'instant' : 'smooth', block: 'start' });
   });
   document.addEventListener('keydown', e => {
     if (filterPanel.hidden) return;

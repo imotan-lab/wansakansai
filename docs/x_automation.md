@@ -71,18 +71,18 @@
 
 - 専用プロファイルのChromeを **タスク実行時だけ headless で一時起動** し、CDP経由でCookieを借りる方式
 - 通常時はChromeは動いていない（普段のブラウザ利用を邪魔しない）
-- 専用プロファイル: `C:/Users/imao_/.claude/x_chrome_profile`（普段のChromeと完全分離）
-- Chrome起動フラグ: `--remote-debugging-port=9222 --remote-allow-origins=* --user-data-dir=C:\Users\imao_\.claude\x_chrome_profile --headless=new`
+- 専用プロファイル: `C:/Users/imao_/.claude/x_chrome_profile_wansakansai`（普段のChromeと完全分離）
+- Chrome起動フラグ: `--remote-debugging-port=9222 --remote-allow-origins=* --user-data-dir=C:\Users\imao_\.claude\x_chrome_profile_wansakansai --headless=new`
   - Chrome 136+ のセキュリティ強化で、デフォルトプロファイルではdebug portが無効化されるため専用プロファイル必須
 - リフレッシュスクリプト: `C:/Users/imao_/.claude/refresh_x_cookies.py`
   - `--auto` オプションでChromeの起動・終了も自動管理（headless）
   - Chrome起動 → `http://localhost:9222` にCDP接続 → x.comのCookie取得 → `secrets/x_storage_wansakansai.json` に上書き → Chrome終了
   - 失敗しても非エラー終了（既存Cookieで続行）
 - 運用: 毎日のタスク実行時、headlessで起動→Cookie更新→終了。ユーザーには見えない
-- ログイン状態はプロファイル（`x_chrome_profile`）に永続保存されるので、タスクのたびに起動しても再ログイン不要
+- ログイン状態はプロファイル（`x_chrome_profile_wansakansai`）に永続保存されるので、タスクのたびに起動しても再ログイン不要
 - トラブル時:
   - Cookie失効（パスワード変更等） → 専用Chromeを手動起動して再ログインする必要あり:
-    - 手動起動: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="C:\Users\imao_\.claude\x_chrome_profile"` （debug portなしでもログイン操作は可能）
+    - 手動起動: `"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="C:\Users\imao_\.claude\x_chrome_profile_wansakansai"` （debug portなしでもログイン操作は可能）
     - @wansakansaiにログイン → Chrome閉じる → 次回タスクから自動反映
   - CDP接続失敗 → 既存Cookieで投稿試行 → 失敗時はメールに投稿本文が記載されるので手動フォロー
   - **bot検知・アカウントロック（2026-07-10実例）**: 投稿ボタン待ちタイムアウト（`SideNav_NewTweet_Button` 不可視）で失敗し、アクセスが `x.com/account/access`（Cloudflare「Verify you are human」）に飛ぶ場合はbot検知によるロック。**CAPTCHA解除はAIでは代行不可（人間確認）**。手順: ①上記コマンドで専用Chromeを手動起動（AIが起動まで代行可）②ユーザー本人がチェック→解除フロー完了→タイムライン表示を確認して閉じる ③`python "C:/Users/imao_/.claude/refresh_x_cookies.py" --auto wansakansai` でCookie取り直し ④ログイン確認は投稿なしのチェックスクリプトで行う（storage_stateでx.com/homeを開き投稿ボタン有無を見る）。解除直後の即再投稿はしない（Bot感回避。次回定時から自然再開）

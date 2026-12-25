@@ -86,22 +86,25 @@ def excerpt(remarks, limit=80):
     return first
 
 
+def city(address):
+    """住所から市町村を取り出す（「堺市西区」「高市郡明日香村」）。js/common.js の spotCity と同じ式"""
+    rest = PREF_RE.sub("", address or "", count=1)
+    m = re.match(r"(高市郡|[^市区町村]+?郡(?!山市))(.+?[町村])", rest)
+    if m:
+        return m.group(1) + m.group(2)
+    m = re.match(r"(.+?市)([^市区町村0-9]{1,4}区)?", rest)
+    if m:
+        return m.group(1) + (m.group(2) or "")
+    m = re.match(r"(.+?[町村])", rest)
+    return m.group(1) if m else ""
+
+
 def place(address):
-    """住所から「大阪・堺市西区」の形を作る（js/common.js の spotPlace と同じ決まり）"""
-    a = address or ""
-    m = PREF_RE.match(a)
+    """「大阪・堺市西区」の形。js/common.js の spotPlace と同じ"""
+    m = PREF_RE.match(address or "")
     pref = re.sub(r"[府県]$", "", m.group(1)) if m else ""
-    rest = a[len(m.group(1)):] if m else a
-    city = ""
-    m2 = re.match(r"^(.+?[市郡])(.+?[区町村])?", rest)
-    if m2:
-        city = m2.group(1)
-        if m2.group(2) and (m2.group(1).endswith("郡") or m2.group(2).endswith("区")):
-            city += m2.group(2)
-    else:
-        m3 = re.match(r"^(.+?[町村])", rest)
-        city = m3.group(1) if m3 else ""
-    return pref + "・" + city if pref and city else (pref or city)
+    c = city(address)
+    return pref + "・" + c if pref and c else (pref or c)
 
 
 def _size_ok(s, size):

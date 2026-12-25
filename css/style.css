@@ -665,6 +665,10 @@ body.sheet-shown .sheet-backdrop {
 
 /* 動きを減らす設定の端末では、すぐ出してすぐ消す */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .filter-panel,
   .filter-panel.is-closing,
   body.sheet-open .sheet-backdrop {
@@ -1012,6 +1016,7 @@ body.sheet-open {
 .spot-gallery-img {
   width: 100%;
   height: auto;
+  aspect-ratio: 4 / 3; /* 読み込む前から場所を取っておく（写真は全部 4:3） */
   display: block;
 }
 
@@ -2145,4 +2150,19 @@ body.sheet-open {
   justify-content: center;
   min-width: 44px;
   min-height: 44px;
+}
+
+/* 危険情報を読み込んでいる間、下の欄とフッターが見えてから押し出されないように高さを取っておく */
+.danger-list.is-loading {
+  min-height: 100vh;
+}
+
+/* トップの一覧も同じ。読み込み中は高さを取っておく */
+#spotList:has(> .loading-spinner) {
+  min-height: 100vh;
+}
+
+/* ヘッダーは js が入れるので、入るまで同じ高さ（56px＋下線1px）を空けておく */
+body:not(:has(> .site-header)) {
+  padding-top: 57px;
 }

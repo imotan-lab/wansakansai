@@ -242,8 +242,11 @@ function isFavorite(spotId) {
 // 書かれた危険情報に、西宮の甲山森林公園（別名「かぶとやま」）まで結び付いた（別名の包含は全体で25組）。
 // 別のスポットのもっと長い名前の一部としてしか出てこない名前は、一致に数えない。
 function spotsMatchingText(allSpots, text) {
+  // 2文字以下の名前（わず・御所・美山など）は別の言葉や別の土地にも当たるので、
+  // そのスポットの市町村の名前も文に出ている時だけ数える（2026-12-26）
   const hits = allSpots
-    .map(s => ({ s, names: [s.name, ...(s.aliases || [])].filter(n => n && text.includes(n)) }))
+    .map(s => ({ s, names: [s.name, ...(s.aliases || [])].filter(n => n && text.includes(n)
+      && (n.length > 2 || text.includes(spotCity(s.address).replace(/^.+郡/, '').replace(/市.+区$/, '市')))) }))
     .filter(h => h.names.length);
   return hits
     .filter(h => h.names.some(n => !hits.some(o => o !== h && o.names.some(m => m.length > n.length && m.includes(n)))))
@@ -265,21 +268,24 @@ const HEART_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden=
 
 const SPOT_PREF_RE = /^(北海道|東京都|京都府|大阪府|.+?県)/;
 
-// 住所から「大阪・堺市西区」の形を作る（府県は府・県を外す。市は政令市なら区まで、郡なら町村まで）
+// 住所から市町村を取り出す（「堺市西区」「高市郡明日香村」。市は政令市なら区まで、郡なら町村まで）。
+// 「高市郡」は市で切らず、「大和郡山市」は郡で切らない。generate_theme_pages.py の city と同じ式
+function spotCity(address) {
+  const rest = (address || '').replace(SPOT_PREF_RE, '');
+  let m = rest.match(/^(高市郡|[^市区町村]+?郡(?!山市))(.+?[町村])/);
+  if (m) return m[1] + m[2];
+  m = rest.match(/^(.+?市)([^市区町村0-9]{1,4}区)?/);
+  if (m) return m[1] + (m[2] || '');
+  m = rest.match(/^(.+?[町村])/);
+  return m ? m[1] : '';
+}
+
+// 住所から「大阪・堺市西区」の形を作る（府県は府・県を外す）
 function spotPlace(address) {
   const a = address || '';
   const pm = a.match(SPOT_PREF_RE);
   const pref = pm ? pm[1].replace(/[府県]$/, '') : '';
-  const rest = pm ? a.slice(pm[1].length) : a;
-  let city = '';
-  const m = rest.match(/^(.+?[市郡])(.+?[区町村])?/);
-  if (m) {
-    city = m[1];
-    if (m[2] && (m[1].endsWith('郡') || /区$/.test(m[2]))) city += m[2];
-  } else {
-    const m2 = rest.match(/^(.+?[町村])/);
-    city = m2 ? m2[1] : '';
-  }
+  const city = spotCity(a);
   return pref && city ? pref + '・' + city : (pref || city);
 }
 
@@ -324,7 +330,7 @@ function spotRowHTML(s, opts) {
 }
 
 // ===== 戻るリンク（スポット詳細の左上）=====
-// 一覧（トップ・テーマ別・お気に入り・府県別一覧）から同じタブで来た時は、履歴をさかのぼって一覧へ戻す。
+// 一覧（トップ・テーマ別・お気に入り・府県別一覧・運営者が行った所）から同じタブで来た時は、履歴をさかのぼって一覧へ戻す。
 // 絞り込み・並び・見ていた位置がそのまま残るため。詳細から「近くのスポット」で詳細へ移っていても、最初の一覧まで戻す。
 // 何件さかのぼれば一覧かは、この詳細を初めて開いた時に決めて、この履歴の1件に持たせる（history.state）。
 // 一覧から来たと確かめられない時（検索・X・ブックマーク・新しいタブ）は、リンクどおりトップへ進む。
@@ -337,7 +343,7 @@ function spotRowHTML(s, opts) {
   const HOP = 'wsk_spot_hop';     // 詳細から詳細へ移る時の受け渡し（このタブの中だけ）
   const here = () => location.href.split('#')[0];
   const isList = (u) => u.origin === location.origin &&
-    (/\/(index\.html)?$/.test(u.pathname) || /\/themes\/[^/]*$/.test(u.pathname) || /\/favorites\.html$/.test(u.pathname));
+    (/\/(index\.html)?$/.test(u.pathname) || /\/themes\/[^/]*$/.test(u.pathname) || /\/(favorites|visited)\.html$/.test(u.pathname));
   let depth = 0;
   try {
     const st = history.state || {};

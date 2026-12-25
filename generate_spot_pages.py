@@ -15,6 +15,8 @@ import math
 import datetime
 from pathlib import Path
 
+from generate_theme_pages import city as city_of
+
 BASE_URL = "https://wansakansai.com"
 PROJECT_DIR = Path(__file__).resolve().parent
 SPOTS_DIR = PROJECT_DIR / "spots"
@@ -489,10 +491,16 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
         caps = spot.get("captions") if isinstance(spot.get("captions"), list) else []
         cap0 = caps[0].strip() if caps and isinstance(caps[0], str) else ""
         cap_html = f'\n          <p class="spot-gallery-caption" id="galleryCaption">{html.escape(cap0)}</p>' if caps else ""
+        # 小さい写真の列も最初から書く（js があとから足すと、下の本文が押し下げられるため）
+        thumbs_html = ""
+        if len(images) > 1:
+            thumbs_html = '\n          <div class="spot-gallery-thumbs">' + "".join(
+                '<img src="{}" alt="" width="72" height="54" class="spot-gallery-thumb{}">'.format(
+                    html.escape("../" + thumb_path(i)), " active" if n == 0 else "") for n, i in enumerate(images)) + "</div>"
         gallery_html = f'''<div class="spot-gallery">
           <div class="spot-gallery-main">
-            <img src="{first_img}" alt="{html.escape(cap0) if cap0 else name}" class="spot-gallery-img" id="galleryMainImg" loading="lazy">
-          </div>{cap_html}
+            <img src="{first_img}" alt="{html.escape(cap0) if cap0 else name}" class="spot-gallery-img" id="galleryMainImg" width="1200" height="900">
+          </div>{cap_html}{thumbs_html}
         </div>'''
 
     official = ""
@@ -661,7 +669,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026120902">
+  <link rel="stylesheet" href="../css/style.css?v=2026122602">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -677,8 +685,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
 
 {STATIC_FOOTER}
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
-  <script src="../js/common.js?v=2026120901"></script>
-  <script src="../js/spot.js?v=2026122601"></script>
+  <script src="../js/common.js?v=2026122602"></script>
+  <script src="../js/spot.js?v=2026122602"></script>
 </body>
 </html>
 '''
@@ -711,8 +719,7 @@ def build_index_html(spots: list) -> str:
         for s in items:
             sid = html.escape(s["id"])
             nm = html.escape(s["name"])
-            _, rest = _pref_and_rest(s.get("address", ""))
-            city = html.escape(rest[:12])
+            city = html.escape(city_of(s.get("address", "")))
             links.append(
                 f'<li><a href="{sid}.html">{nm}</a><span class="all-spots-city">{city}</span></li>'
             )
@@ -775,7 +782,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026120902">
+  <link rel="stylesheet" href="../css/style.css?v=2026122602">
 </head>
 <body>
 
@@ -791,7 +798,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026120901"></script>
+  <script src="../js/common.js?v=2026122602"></script>
   <script>
     renderHeader('spots');
     renderFooter();
@@ -799,6 +806,58 @@ def build_index_html(spots: list) -> str:
 </body>
 </html>
 '''
+
+
+def thumb_path(image):
+    folder, _, name = image.rpartition("/")
+    return folder + "/thumb/" + name
+
+
+def make_thumbs(spots):
+    """スポットの写真の小さい版（240x180）を images/spots/{フォルダ}/thumb/ に作る（2026-12-26）。
+    72x54 の見出しのために元の写真（1枚約300KB）を全部読んでいたため。無い物・古い物だけ作り、使わなくなった物は数えて知らせる"""
+    want, made = set(), 0
+    for s in spots:
+        for img in s.get("images") or []:
+            src, dst = PROJECT_DIR / img, PROJECT_DIR / thumb_path(img)
+            want.add(dst)
+            if not src.is_file() or dst.is_file():
+                continue
+            from PIL import Image
+            dst.parent.mkdir(exist_ok=True)
+            with Image.open(src) as im:
+                im.convert("RGB").resize((240, 180), Image.LANCZOS).save(dst, "JPEG", quality=80)
+            made += 1
+    old = [p for p in (PROJECT_DIR / "images" / "spots").glob("*/thumb/*") if p not in want]
+    if made:
+        print(f"小さい写真を作った: {made}枚（images/ もコミットする）")
+    if old:
+        print("★使っていない小さい写真: " + ", ".join(p.relative_to(PROJECT_DIR).as_posix() for p in old))
+
+
+def write_top(spots):
+    """トップの生HTMLに、件数と府県のボタンを書く（2026-12-26）。
+    js があとから入れると一覧が約100px下がるため。形と並びは js/app.js の prefButtonsHTML と同じ"""
+    from generate_theme_pages import prefecture
+    counts = {}
+    for s in spots:
+        p = prefecture(s.get("address"))
+        if p != "その他":
+            counts[p] = counts.get(p, 0) + 1
+    btns = "".join('<button type="button" class="filter-btn pref-btn" data-pref="{}" aria-pressed="false">{}<span class="pref-n">{}</span></button>'.format(
+        p, re.sub(r"[府県]$", "", p), n) for p, n in counts.items())
+    top = PROJECT_DIR / "index.html"
+    text = old = top.read_bytes().decode("utf-8")
+    for pat, new in ((r'(<div id="prefSection"[^>]*>).*?(</div>)', btns),
+                     (r"(<span data-total>)\d*(</span>)", str(len(spots))),
+                     (r"(<span data-visited>)\d*(</span>)", str(sum(1 for s in spots if s.get("visited")))),
+                     (r'(<p id="spotCount"[^>]*>).*?(</p>)', "<b>{}</b>件".format(len(spots)))):
+        text, n = re.subn(pat, lambda m: m.group(1) + new + m.group(2), text, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("★index.html に書き込む場所が無い: " + pat)
+    if text != old:
+        top.write_bytes(text.encode("utf-8"))
+        print("index.html の件数・府県のボタンを直した（index.html もコミットする）")
 
 
 def reopened_blog_notes(spots):
@@ -848,6 +907,8 @@ def main():
         spots = [s for s in spots if s not in no_dog]
         existing_ids = {s["id"] for s in spots}
 
+    make_thumbs(spots)
+    write_top(spots)
     blog_index = load_blog_index()
     generated = 0
     for spot in spots:

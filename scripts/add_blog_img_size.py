@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
-"""ブログ記事の <img> に width / height（画像ファイルの実寸）を書き込む（2026-09-25導入）。
+"""ブログ記事の <img> に width / height（画像ファイルの実寸）と、2枚目からは loading="lazy" を書き込む（2026-09-25導入）。
+
+loading="lazy" は 2026-12-26 に追加（記事を開いた瞬間に最大11MBを読んでいた）。1枚目は最初に見えるので付けない。
 
 なぜ要るか:
   スポットのページから記事の節（#spot-{スポットID}）へ直接飛ぶようにしたところ、
@@ -43,10 +45,15 @@ def main() -> int:
         text = f.read_text(encoding="utf-8")
         changed = 0
         problems = []
+        seen = 0
 
         def fix(m):
-            nonlocal changed
+            nonlocal changed, seen
             tag = m.group(0)
+            seen += 1
+            if seen > 1 and not re.search(r"\sloading=", tag, re.I):
+                tag = tag[:-1].rstrip("/").rstrip() + ' loading="lazy">'
+                changed += 1
             if re.search(r"\swidth=", tag, re.I):
                 return tag
             s = SRC_RE.search(tag)
@@ -64,7 +71,7 @@ def main() -> int:
 
         new = IMG_RE.sub(fix, text)
         missing_total += changed
-        print(f"{f.name}: サイズを{'足す' if args.check else '足した'} <img> {changed}件"
+        print(f"{f.name}: サイズか遅延読み込みを{'足す' if args.check else '足した'} {changed}か所"
               + ("" if not problems else " ／ ★" + " ／ ".join(problems)))
         if changed and not args.check:
             f.write_text(new, encoding="utf-8", newline="")

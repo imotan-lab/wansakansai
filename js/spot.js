@@ -193,12 +193,14 @@ function lastCheckedHtml(spot) {
     // 画像の alt にも使う。generate_spot_pages.py の同じ処理と揃えること
     const captions = Array.isArray(spot.captions) ? spot.captions : [];
     const capOf = i => (typeof captions[i] === 'string' ? captions[i].trim() : '');
+    // 見出しの小さい写真。generate_spot_pages.py が images/spots/{フォルダ}/thumb/ に作る
+    const thumbOf = img => img.replace(/([^/]+)$/, 'thumb/$1');
     let galleryHtml = '';
     if (images.length > 0) {
       galleryHtml = `
         <div class="spot-gallery">
           <div class="spot-gallery-main">
-            <img src="${images[0]}" alt="${escapeHtml(capOf(0) || spot.name)}" class="spot-gallery-img" id="galleryMainImg">
+            <img src="${images[0]}" alt="${escapeHtml(capOf(0) || spot.name)}" class="spot-gallery-img" id="galleryMainImg" width="1200" height="900">
             ${images.length > 1 ? `
               <button class="gallery-nav gallery-prev" id="galleryPrev" aria-label="前の写真"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button class="gallery-nav gallery-next" id="galleryNext" aria-label="次の写真"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -207,7 +209,7 @@ function lastCheckedHtml(spot) {
           ${captions.length ? `<p class="spot-gallery-caption" id="galleryCaption">${escapeHtml(capOf(0))}</p>` : ''}
           ${images.length > 1 ? `
             <div class="spot-gallery-thumbs">
-              ${images.map((img, i) => `<img src="${img}" alt="" class="spot-gallery-thumb${i === 0 ? ' active' : ''}" data-index="${i}">`).join('')}
+              ${images.map((img, i) => `<img src="${thumbOf(img)}" alt="" width="72" height="54" class="spot-gallery-thumb${i === 0 ? ' active' : ''}" data-index="${i}">`).join('')}
             </div>
           ` : ''}
         </div>
@@ -351,6 +353,12 @@ function lastCheckedHtml(spot) {
 
       prevBtn.addEventListener('click', () => showImage((currentIndex - 1 + images.length) % images.length));
       nextBtn.addEventListener('click', () => showImage((currentIndex + 1) % images.length));
+      // 小さい写真が無い時は元の写真で出す
+      thumbs.forEach((t, i) => {
+        const full = () => { if (t.src !== new URL(images[i], location.href).href) t.src = images[i]; };
+        t.addEventListener('error', full, { once: true });
+        if (t.complete && !t.naturalWidth) full();
+      });
       thumbs.forEach(t => t.addEventListener('click', () => showImage(Number(t.dataset.index))));
 
       // スワイプでも写真を切り替える（2026-11-25・運営者の依頼）。

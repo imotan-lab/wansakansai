@@ -89,7 +89,7 @@ async function renderSeasonNotes() {
   renderFooter();
 
   const container = document.getElementById('dangerList');
-  renderSeasonNotes();
+  const season = renderSeasonNotes();
 
   try {
     const [dangers, spots] = await Promise.all([
@@ -142,5 +142,9 @@ async function renderSeasonNotes() {
     }).join('');
   } catch (e) {
     container.innerHTML = '<div class="danger-empty"><p>データの読み込みに失敗しました</p></div>';
+  } finally {
+    // 一覧も「毎年の注意」も描き終えてから、取っておいた高さを外す
+    await season.catch(() => {});
+    container.classList.remove('is-loading');
   }
 })();
