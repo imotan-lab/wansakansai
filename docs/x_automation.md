@@ -78,7 +78,7 @@
   - `--auto` オプションでChromeの起動・終了も自動管理（headless）
   - Chrome起動 → `http://localhost:9222` にCDP接続 → x.comのCookie取得 → `secrets/x_storage_wansakansai.json` に上書き → Chrome終了
   - 失敗しても非エラー終了（既存Cookieで続行）
-- 運用: 毎日21時のタスク実行時、headlessで起動→Cookie更新→終了。ユーザーには見えない
+- 運用: 毎日のタスク実行時、headlessで起動→Cookie更新→終了。ユーザーには見えない
 - ログイン状態はプロファイル（`x_chrome_profile`）に永続保存されるので、タスクのたびに起動しても再ログイン不要
 - トラブル時:
   - Cookie失効（パスワード変更等） → 専用Chromeを手動起動して再ログインする必要あり:
