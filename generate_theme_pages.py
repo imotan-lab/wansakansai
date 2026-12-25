@@ -90,7 +90,7 @@ def _size_ok(s, size):
     return ds.get(size, True) is not False
 
 
-def card_html(s):
+def card_html(s, paid_note=False):
     """一覧1件（2026-11 行き先帳）。js/common.js の spotRowHTML と同じ形。片方だけ直さないこと。
     テーマ別は静的ページなのでハートは出さず、備考の最初の一文を添える"""
     esc = html.escape
@@ -109,6 +109,8 @@ def card_html(s):
         warns.append("ランは小型犬のみ")
     elif dr.get("available") and dr.get("maxSize") == "medium":
         warns.append("ランは中型犬まで")
+    if paid_note and admission == "有料":
+        warns.append("入場料は別にかかる")
     if "stay-only" in tags:
         warns.append("宿泊専用")
     feats = [lbl for key, lbl in (("sakura", "桜"), ("koyo", "紅葉"), ("water", "水遊び"),
@@ -138,7 +140,7 @@ def card_html(s):
              parking=parking, admission=admission, dogrun=dogrun, more=more, ex=ex_html, visited=visited)
 
 
-def list_html(matched):
+def list_html(matched, paid_note=False):
     if not matched:
         return '<p class="theme-empty">現在、該当するスポットはありません。</p>'
     groups = {}
@@ -153,7 +155,7 @@ def list_html(matched):
             '      <h2 class="theme-group-title">{}（{}）</h2>\n'
             '      <div class="spot-list">\n{}\n      </div>\n'
             '    </section>'.format(html.escape(re.sub(r"[府県]$", "", pref)), len(items),
-                                    "\n".join(card_html(s) for s in items)))
+                                    "\n".join(card_html(s, paid_note) for s in items)))
     return "\n    ".join(out)
 
 
@@ -171,7 +173,7 @@ def build(spots):
         text = path.read_text(encoding="utf-8")
         # closed: true（全面閉鎖中）は行き先として並べない
         matched = [s for s in spots if t["filter"](s) and not s.get("closed")]
-        text = replace_between(text, "<!-- THEME_LIST_START -->", "<!-- THEME_LIST_END -->", list_html(matched), path)
+        text = replace_between(text, "<!-- THEME_LIST_START -->", "<!-- THEME_LIST_END -->", list_html(matched, t["slug"] == "dogrun-free"), path)
         text, n = re.subn(r'<p class="theme-count"[^>]*>.*?</p>',
                           '<p class="theme-count">該当 {} 件</p>'.format(len(matched)), text, count=1)
         if n != 1:
