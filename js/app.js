@@ -7,8 +7,8 @@
   renderFooter();
 
   // データを待つ間に検索の言葉を入れ始めたか（入れていたら、戻った時の復元より優先する）
-  let typedEarly = false;
-  document.getElementById('spotSearch').addEventListener('input', () => { typedEarly = true; }, { once: true });
+  // 印は index.html の検索欄が付ける（js を読み込んでいる間の入力も拾うため）
+  const typedEarly = () => document.getElementById('spotSearch').dataset.typed === '1';
 
   let spots;
   try {
@@ -435,7 +435,7 @@
     if (saved) {
       (saved.prefs || []).forEach(p => { if (prefList.includes(p)) activePrefs.add(p); });
       (saved.filters || []).forEach(id => { if (FILTERS.some(f => f.id === id)) activeFilters.add(id); });
-      if (saved.q && !typedEarly) {
+      if (saved.q && !typedEarly()) {
         activeSearch = String(saved.q);
         searchInput.value = activeSearch;
         searchClear.hidden = false;
@@ -492,7 +492,7 @@
   buildPrefButtons();
   buildFilterButtons();
   renderSpots();
-  if (restore) {
+  if (restore && !typedEarly()) {
     restorePosition();
     // 文字の読み込みで行の高さが変わったら、もう一度合わせる（その前に自分で動かし始めていたら触らない）
     let userMoved = false;

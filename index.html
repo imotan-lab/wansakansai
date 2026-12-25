@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=2026122605">
+  <link rel="stylesheet" href="css/style.css?v=2026122606">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
     </section>
 
     <div class="search-box">
-      <input type="search" id="spotSearch" class="search-input" placeholder="スポット名・地名で探す（ひらがな可）" aria-label="スポット名・地名で探す" autocomplete="off">
+      <input type="search" id="spotSearch" oninput="this.dataset.typed='1'" class="search-input" placeholder="スポット名・地名で探す（ひらがな可）" aria-label="スポット名・地名で探す" autocomplete="off">
       <button type="button" id="searchClear" class="search-clear-btn" hidden aria-label="入力を消す"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     </div>
     <div class="tools">
@@ -102,7 +102,7 @@
     // js の読み込みに失敗した時の案内（app.js のデータが読めない時と同じ文）
     function wskFail() { document.getElementById('spotList').innerHTML = '<div class="empty-state"><p>スポットを読み込めませんでした。電波の良い所で開き直すか、<a href="spots/index.html">全スポット一覧</a>をご覧ください。</p></div>'; }
   </script>
-  <script src="js/common.js?v=2026122605" onerror="wskFail()"></script>
-  <script src="js/app.js?v=2026122605" onerror="wskFail()"></script>
+  <script src="js/common.js?v=2026122606" onerror="wskFail()"></script>
+  <script src="js/app.js?v=2026122606" onerror="wskFail()"></script>
 </body>
 </html>
