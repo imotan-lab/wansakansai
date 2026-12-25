@@ -30,7 +30,7 @@ def _dog_run(s):
 
 
 THEMES = [
-    {"slug": "dogrun-free", "navTitle": "無料ドッグラン", "lead": "入場・利用とも無料でドッグランが使える公園。",
+    {"slug": "dogrun-free", "navTitle": "無料ドッグラン", "lead": "無料で使えるドッグランがある公園。",
      "filter": lambda s: bool(_dog_run(s).get("available") and _dog_run(s).get("free"))},
     {"slug": "dogrun", "navTitle": "ドッグランがある公園", "lead": "無料・有料を問わず、ドッグランを備えた公園すべて。",
      "filter": lambda s: bool(_dog_run(s).get("available"))},
