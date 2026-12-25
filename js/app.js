@@ -481,6 +481,10 @@
     });
   });
 
+  // 読み込みを待つ間に入力された言葉も効かせる
+  activeSearch = searchInput.value.trim();
+  searchClear.hidden = !activeSearch;
+
   buildPrefButtons();
   buildFilterButtons();
   renderSpots();

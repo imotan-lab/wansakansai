@@ -1074,6 +1074,11 @@ body.sheet-open {
   transition: opacity 0.2s, border-color 0.2s;
 }
 
+/* js が動く前は、小さい写真を押すと元の写真が開く（リンク） */
+.spot-gallery-thumbs > a {
+  display: flex;
+}
+
 .spot-gallery-thumb:hover {
   opacity: 0.8;
 }

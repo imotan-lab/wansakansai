@@ -495,8 +495,8 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
         thumbs_html = ""
         if len(images) > 1:
             thumbs_html = '\n          <div class="spot-gallery-thumbs">' + "".join(
-                '<img src="{}" onerror="this.onerror=null;this.src=this.src.replace(\'/thumb/\',\'/\')" alt="" width="72" height="54" class="spot-gallery-thumb{}">'.format(
-                    html.escape("../" + thumb_path(i)), " active" if n == 0 else "") for n, i in enumerate(images)) + "</div>"
+                '<a href="{}"><img src="{}" onerror="this.onerror=null;this.src=this.src.replace(\'/thumb/\',\'/\')" alt="" width="72" height="54" class="spot-gallery-thumb{}"></a>'.format(
+                    html.escape("../" + i), html.escape("../" + thumb_path(i)), " active" if n == 0 else "") for n, i in enumerate(images)) + "</div>"
         gallery_html = f'''<div class="spot-gallery">
           <div class="spot-gallery-main">
             <img src="{first_img}" alt="{html.escape(cap0) if cap0 else name}" class="spot-gallery-img" id="galleryMainImg" width="1200" height="900">
@@ -691,7 +691,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122603">
+  <link rel="stylesheet" href="../css/style.css?v=2026122604">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -707,8 +707,10 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
 
 {STATIC_FOOTER}
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
-  <script src="../js/common.js?v=2026122603"></script>
-  <script src="../js/spot.js?v=2026122603"></script>
+  <noscript><style>[data-wait] {{ display: none !important; }}</style></noscript>
+  <script>function wskFail() {{ document.querySelectorAll("[data-wait]").forEach(function (e) {{ e.remove(); }}); }}</script>
+  <script src="../js/common.js?v=2026122604" onerror="wskFail()"></script>
+  <script src="../js/spot.js?v=2026122604" onerror="wskFail()"></script>
 </body>
 </html>
 '''
@@ -804,7 +806,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122603">
+  <link rel="stylesheet" href="../css/style.css?v=2026122604">
 </head>
 <body>
 
@@ -820,7 +822,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026122603"></script>
+  <script src="../js/common.js?v=2026122604"></script>
   <script>
     renderHeader('spots');
     renderFooter();

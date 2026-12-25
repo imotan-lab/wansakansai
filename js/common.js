@@ -245,8 +245,9 @@ function spotsMatchingText(allSpots, text) {
   // 2文字以下の名前（わず・御所・美山など）は別の言葉や別の土地にも当たるので、
   // そのスポットの市町村の名前も文に出ている時だけ数える（2026-12-26）。
   // 「東大阪市」を「大阪市」と読まないよう、もっと長い市町村名は先に除いて見る
-  const townOf = s => spotCity(s.address).replace(/^.+郡/, '').replace(/市.+区$/, '市');
-  const towns = [...new Set(allSpots.map(townOf).filter(Boolean))];
+  const townOf = s => spotCity(s.address).replace(/^.+郡(?=.+[町村]$)/, '').replace(/市.+区$/, '市');
+  // 掲載が無くなっても読み違えないよう、別の市の名前を含む市は決め打ちでも持つ
+  const towns = [...new Set(['東大阪市', '泉大津市', '近江八幡市', ...allSpots.map(townOf).filter(Boolean)])];
   const inTown = (s) => {
     const town = townOf(s);
     if (!town) return false;
