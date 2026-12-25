@@ -380,7 +380,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - 手段は組み込みの `/security-review` スキル＋手動コード監査
 - 重点チェック項目は `.claude/claude-security-guidance.md` にまとめてある（`/security-review`・手動監査時の参照リスト。`.claude/`はgitignore対象＝ローカルのみ）
 - 重点: ①データ/入力をinnerHTMLに入れない（XSS）②秘密情報・PAT URLをコミットしない③自動更新JSONにHTMLタグ混入させない
-- **★このリポジトリは公開（GitHub と wansakansai.com の両方から読める）。氏名・メールアドレス・個人名の入るパス（Dropboxのフルパス等）を、CLAUDE.md・docs・台本・コミットの文に書かない（2026-12-25）★** 作業用の物（CLAUDE.md・docs/・scripts/・blog/drafts/・直下の *.py・check_*.json）は _config.yml の exclude でサイトから外してある（GitHub のリポジトリからは読める）。**作業用のフォルダやファイルを増やしたら exclude にも足す**。data/ はサイトが使うので外さない。訪問写真の置き場は環境変数 WSK_PHOTO_DIR で渡す
+- **★このリポジトリは公開（GitHub と wansakansai.com の両方から読める）。氏名・メールアドレス・個人名の入るパス（Dropboxのフルパス等）を、CLAUDE.md・docs・台本・コミットの文に書かない（2026-12-25）★** 作業用の物（CLAUDE.md・docs/・scripts/・blog/drafts/・直下の *.py・check_*.json）は _config.yml の exclude でサイトから外してある（GitHub のリポジトリからは読める）。**作業用のフォルダやファイルを増やしたら exclude にも足す**。data/ はサイトが使うので外さない。訪問写真の置き場は環境変数 WSK_PHOTO_DIR で渡す。**コミットの作者のメールは GitHub の非公開用アドレス（268018203+imotan-lab@users.noreply.github.com）**にしてある（2026-12-25・このPCのこのリポジトリだけの設定＝git config --local user.email。自宅PCの控えや作り直した控えにも同じ設定を入れる。それより前のコミットには個人のメールが残っている）
 - **クライアントJSでデータをinnerHTMLに挿入する時は common.js の `escapeHtml()` を必ず通す**（spots.json/dangers.json由来の name/address/remarks/description等）。URLは `^https?://` のみ許可。静的生成側(generate_spot_pages.py)は html.escape＋JSON-LDは `<>&` エスケープ済み
 
 ## 注意事項
