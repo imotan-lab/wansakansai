@@ -8,6 +8,7 @@
 
 - 危険情報に変更があった場合、追加・更新エントリを自動でXにポスト（削除はポストしない）
 - タスク内の STEP 6.5 で実行。`scripts/post_danger_to_x.py` が差分検出 + Cookieリフレッシュ + 投稿を担当
+- **更新の投稿は、その項目の前回の投稿と文面が同じなら出さない**（2026-12-25・運営者決定。毎日追記されるクマの項目で、同じ投稿が3日続いたため）。判定は post_danger_to_x.py の split_same_text、比べる相手は x_post_history.json の text_full。「追加」は必ず投稿する。見送った分は出力に「前回と同じ文面のため投稿しない」と出て、結果ファイルの skipped_same_text に入る
 - 差分検出は `scripts/dangers_prev.json`（前回スナップショット、.gitignore）と現在の dangers.json を比較
 - 投稿ライブラリ: `C:/Users/imao_/.claude/x_poster.py`（汎用、Playwright使用）
 - 投稿本文は「入口」位置づけで最低限（場所・種別）+ サイト誘導URL + ハッシュタグ5個（#わんさかんさい #犬のいる暮らし #{県}わんこ #犬の安全 #毒餌注意）

@@ -111,6 +111,44 @@ def diff_entries(current: list, prev: list):
     return added, updated
 
 
+def last_posted_text(history: dict, danger_id: str):
+    """その危険情報について、最後に投稿できた文面を返す（無ければ None）。"""
+    for p in reversed(history.get("posts", [])):
+        if p.get("spot_id") == danger_id and p.get("post_type") == "danger":
+            return p.get("text_full") or None
+    return None
+
+
+def split_same_text(targets, history=None):
+    """前回と同じ文面になる更新を分ける。(投稿するもの, 見送るもの) を返す。
+
+    毎日追記される項目（クマの出没など）は、中身が変わっても投稿の文面が同じになり、
+    同じ投稿が何日も続いていた（2026-12-25・運営者決定「同じ文面なら出さない」）。
+    見送るのは「更新」だけ。「追加」は必ず投稿する。
+    履歴が読めない時は見送らずに全部投稿する（黙って出なくなる方を避ける）。
+    """
+    if history is None:
+        try:
+            history = load_history()
+        except Exception as e:
+            print(f"History: 読めないため、同じ文面の見送りはしない ({type(e).__name__}: {e})")
+            return list(targets), []
+    kept, same = [], []
+    for entry, change_type in targets:
+        text = build_post_text(entry, change_type)
+        last = last_posted_text(history, entry["id"])
+        if change_type == "更新" and last is not None and last.strip() == text.strip():
+            same.append({
+                "id": entry["id"],
+                "change_type": change_type,
+                "location": entry.get("location", ""),
+                "text": text,
+            })
+        else:
+            kept.append((entry, change_type))
+    return kept, same
+
+
 def shorten_location(location: str):
     """場所の表記を、長い順に短い順へ並べた候補として返す。
 
@@ -202,11 +240,18 @@ def main():
 
     targets = [(e, "追加") for e in added] + [(e, "更新") for e in updated]
 
+    # 前回と同じ文面になる更新は投稿しない（2026-12-25・運営者決定）
+    targets, same_text = split_same_text(targets)
+    for st in same_text:
+        print(f"[{st['change_type']}] {st['id']}: 前回と同じ文面のため投稿しない")
+
     if not targets:
-        save_json(RESULT_PATH, {"posts": []})
-        print("投稿対象なし")
-        # prev を最新で上書き（削除や順序変更だけだった場合も追従）
-        save_json(PREV_PATH, current)
+        save_json(RESULT_PATH, {"posts": [], "skipped_same_text": same_text})
+        print("投稿対象なし" + (f"（前回と同じ文面のため見送り {len(same_text)}件）" if same_text else ""))
+        # prev を最新で上書き（削除や順序変更だけだった場合も追従）。
+        # 試し実行で見送りがあった時は上書きしない（本番の実行に判断を残す）
+        if not (dry_run and same_text):
+            save_json(PREV_PATH, current)
         return 0
 
     # 投稿時刻のランダム化（bot検出対策）
@@ -255,7 +300,7 @@ def main():
         })
         print(f"[{change_type}] {entry['id']}: {'OK' if ok else 'NG'} - {msg}")
 
-    save_json(RESULT_PATH, {"posts": posts})
+    save_json(RESULT_PATH, {"posts": posts, "skipped_same_text": same_text})
 
     # 実投稿モードなら prev を更新（次回以降の差分基準にする）
     if not dry_run:

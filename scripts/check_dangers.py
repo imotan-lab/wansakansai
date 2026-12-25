@@ -180,6 +180,13 @@ def check_posts(entries):
     added, updated = diff_entries(entries, prev)
     targets = [(e, "追加") for e in added] + [(e, "更新") for e in updated]
 
+    # 前回と同じ文面になる更新は投稿されない（post_danger_to_x.split_same_text）。投稿予定から外す
+    try:
+        from post_danger_to_x import split_same_text
+        targets, _same = split_same_text(targets)
+    except Exception as ex:
+        print(f"（警告）同じ文面の見送りを数えられなかった: {type(ex).__name__}: {ex}")
+
     texts = []
     for e, ct in targets:
         text = build_post_text(e, ct)
