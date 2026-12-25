@@ -40,7 +40,8 @@ def load_history() -> list:
 
 def show(items: list) -> None:
     for x in items:
-        print(f"  {x.get('date', '?')[:16]}  {x.get('post_type', '?'):<14} {x.get('spot_id', '?')}")
+        print(f"  {x.get('date', '?')[:16]}  {x.get('post_type', '?'):<14} {x.get('spot_id', '?')}"
+              + (f"（Xからは消えている・{x['x_gone']}に確認）" if x.get("x_gone") else ""))
         preview = (x.get("text_preview") or "").replace("\n", " ")[:70]
         if preview:
             print(f"      {preview}")
@@ -66,9 +67,11 @@ def main() -> int:
     if args.orphans:
         spots = json.loads(SPOTS.read_text(encoding="utf-8"))
         ids = {s["id"] for s in spots}
+        # x_gone は「Xからもう消えている」と確かめた日（2026-12-26）
         # 危険情報の投稿はスポットではないので比べない（2026-12-25。53件のうち48件が危険情報で、
         # 本当に確かめる物が埋もれていた）
         orphans = [x for x in hist if x.get("spot_id") and x["spot_id"] not in ids
+                   and not x.get("x_gone")
                    and x.get("post_type") != "danger" and not str(x["spot_id"]).startswith("danger-")]
         if not orphans:
             print("削除漏れ候補なし（投稿済みスポットはすべて掲載中）")
@@ -97,7 +100,7 @@ def main() -> int:
     show(hits)
     print()
     print("削除する場合、Xのポストも消すか判断すること。")
-    print("該当ポストは https://x.com/wansakansai から日付で探せる。")
+    print("探す・消す: python scripts/delete_x_post_search.py --match \"本文の文言\" --date 投稿した日 （消す時は --delete を足す）")
     return 0
 
 
