@@ -34,7 +34,7 @@
   <link rel="icon" type="image/png" sizes="96x96" href="images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/favicon-192.png">
   <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=2026122604">
+  <link rel="stylesheet" href="css/style.css?v=2026122605">
 </head>
 <body>
 
@@ -71,7 +71,7 @@
     </div>
     <div class="spot-list" id="spotList">
       <p class="loading-spinner">読み込み中</p>
-      <noscript><p>一覧の表示には JavaScript が要ります。<a href="spots/index.html">全スポット一覧</a>からもご覧いただけます。</p></noscript>
+      <noscript><style>.loading-spinner { display: none; } #spotList { min-height: 0 !important; }</style><p>一覧の表示には JavaScript が要ります。<a href="spots/index.html">全スポット一覧</a>からもご覧いただけます。</p></noscript>
     </div>
 
     <p class="all-spots-link"><a href="spots/index.html">掲載スポットを府県別の一覧から探す</a></p>
@@ -102,7 +102,7 @@
     // js の読み込みに失敗した時の案内（app.js のデータが読めない時と同じ文）
     function wskFail() { document.getElementById('spotList').innerHTML = '<div class="empty-state"><p>スポットを読み込めませんでした。電波の良い所で開き直すか、<a href="spots/index.html">全スポット一覧</a>をご覧ください。</p></div>'; }
   </script>
-  <script src="js/common.js?v=2026122604" onerror="wskFail()"></script>
-  <script src="js/app.js?v=2026122604" onerror="wskFail()"></script>
+  <script src="js/common.js?v=2026122605" onerror="wskFail()"></script>
+  <script src="js/app.js?v=2026122605" onerror="wskFail()"></script>
 </body>
 </html>

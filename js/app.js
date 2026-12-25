@@ -6,6 +6,10 @@
   renderHeader('home');
   renderFooter();
 
+  // データを待つ間に検索の言葉を入れ始めたか（入れていたら、戻った時の復元より優先する）
+  let typedEarly = false;
+  document.getElementById('spotSearch').addEventListener('input', () => { typedEarly = true; }, { once: true });
+
   let spots;
   try {
     spots = await loadJSON('data/spots.json');
@@ -431,7 +435,7 @@
     if (saved) {
       (saved.prefs || []).forEach(p => { if (prefList.includes(p)) activePrefs.add(p); });
       (saved.filters || []).forEach(id => { if (FILTERS.some(f => f.id === id)) activeFilters.add(id); });
-      if (saved.q) {
+      if (saved.q && !typedEarly) {
         activeSearch = String(saved.q);
         searchInput.value = activeSearch;
         searchClear.hidden = false;
