@@ -34,6 +34,7 @@
   NG16 gear（そのスポットで要る持ち物）が manner / carry 以外・重複・配列でない／dogArea=carry-only なのに carry が無い
        （spot.js が楽天の物販枠の商品をこれで選ぶ。manner＝マナーウェアが必須の場所がある、carry＝キャリー・カートが必須の場所がある。
         「推奨」「どちらか選べる」「イベント時だけ」は付けない）
+  NG17 closed が true 以外 … 全面閉鎖中の印。再開したら false にせず項目ごと消す
   ※ NG7 の範囲（緯度33.3〜35.9・経度134.2〜136.9）は今の掲載地域（近畿6府県）に合わせたもの。地域を広げる時はここも直す
 
 使い方:
@@ -162,6 +163,8 @@ def check(spots: list) -> list:
             ngs.append(f"{sid}（{name}）: dogArea の値が想定外: {s.get('dogArea')!r}")
         if "carryLabel" in s and s.get("dogArea") != "carry-only":
             ngs.append(f"{sid}（{name}）: carryLabel は dogArea=carry-only の時だけ使う（今は {s.get('dogArea')!r}）")
+        if "closed" in s and s["closed"] is not True:
+            ngs.append(f"{sid}（{name}）: closed は true だけ（再開したら項目ごと消す。今: {s['closed']!r}）")
         if "gear" in s:
             gr = s["gear"]
             if not isinstance(gr, list) or not gr or any(x not in GEAR for x in gr) or len(set(gr)) != len(gr):

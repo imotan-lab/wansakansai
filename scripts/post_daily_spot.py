@@ -122,6 +122,9 @@ def last_posted_pref(history: dict, spots_by_id: dict) -> str:
 
 def score_spot(spot: dict, history: dict, today: date, demand: dict = None, prev_pref: str = "") -> float:
     """スポットの投稿適性スコア。高いほど選ばれやすい。0以下は投稿対象外。"""
+    # 全面閉鎖中（closed: true）は勧めない
+    if spot.get("closed"):
+        return 0.0
     # 宿泊限定施設は日常のおすすめ対象外
     if "stay-only" in spot.get("tags", []):
         return 0.0

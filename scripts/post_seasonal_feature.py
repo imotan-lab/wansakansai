@@ -95,7 +95,8 @@ def select_feature_spots(spots: list, tag: str, history: dict, today: date,
                           max_count: int = 5) -> list:
     """指定タグを持つスポットからピックアップ。過去30日投稿済みは優先度低下。"""
     matching = [s for s in spots if tag in s.get("tags", [])
-                and "stay-only" not in s.get("tags", [])]
+                and "stay-only" not in s.get("tags", [])
+                and not s.get("closed")]
     # visited優先、次に未投稿/古い投稿
     def sort_key(s):
         visited_bonus = 10 if s.get("visited") else 0

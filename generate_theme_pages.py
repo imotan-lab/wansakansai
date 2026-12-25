@@ -169,7 +169,8 @@ def build(spots):
     for t in THEMES:
         path = THEMES_DIR / f"{t['slug']}.html"
         text = path.read_text(encoding="utf-8")
-        matched = [s for s in spots if t["filter"](s)]
+        # closed: true（全面閉鎖中）は行き先として並べない
+        matched = [s for s in spots if t["filter"](s) and not s.get("closed")]
         text = replace_between(text, "<!-- THEME_LIST_START -->", "<!-- THEME_LIST_END -->", list_html(matched), path)
         text, n = re.subn(r'<p class="theme-count"[^>]*>.*?</p>',
                           '<p class="theme-count">該当 {} 件</p>'.format(len(matched)), text, count=1)

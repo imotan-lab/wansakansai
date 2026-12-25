@@ -97,7 +97,7 @@ def pick_featured_spot(spots: list, history: dict, today: date) -> dict | None:
     """90日以上投稿されていないスポットからピックアップ（オフシーズン除外）。"""
     candidates = []
     for s in spots:
-        if "stay-only" in s.get("tags", []):
+        if "stay-only" in s.get("tags", []) or s.get("closed"):
             continue
         if has_only_offseason_highlights(s, today):
             continue
