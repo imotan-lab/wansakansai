@@ -67,15 +67,25 @@ function lastCheckedHtml(spot) {
     return;
   }
 
+  // spots/{id}.html には住所・備考などが生HTMLで入っている。読み込みに失敗した時は、
+  // それを消さずにそのまま残す（電波の悪い出先で本文が消えていた・2026-12-26）
+  const showMessage = (text) => {
+    if (!container.querySelector('.spot-detail')) {
+      container.innerHTML = '<div class="empty-state"><p>' + text + '</p></div>';
+    }
+  };
+
   try {
-    const [spots, dangers] = await Promise.all([
+    const [spots, dangerData] = await Promise.all([
       loadJSON('../data/spots.json').catch(() => loadJSON('data/spots.json')),
-      loadJSON('../data/dangers.json').catch(() => loadJSON('data/dangers.json'))
+      // 危険情報は補助の欄。取れない時は空にして先へ進む
+      loadJSON('../data/dangers.json').catch(() => loadJSON('data/dangers.json')).catch(() => [])
     ]);
+    const dangers = Array.isArray(dangerData) ? dangerData : [];
     const spot = spots.find(s => s.id === spotId);
 
     if (!spot) {
-      container.innerHTML = '<div class="empty-state"><p>スポットが見つかりませんでした</p></div>';
+      showMessage('スポットが見つかりませんでした');
       return;
     }
 
@@ -577,6 +587,7 @@ function lastCheckedHtml(spot) {
     })();
 
   } catch (e) {
-    container.innerHTML = '<div class="empty-state"><p>データの読み込みに失敗しました</p></div>';
+    console.error(e);
+    showMessage('データの読み込みに失敗しました');
   }
 })();
