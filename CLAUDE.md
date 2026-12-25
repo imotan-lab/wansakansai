@@ -35,7 +35,7 @@
 - **トップページのタイトルと説明文**: タイトル「関西で犬とお出かけ｜260か所以上から探せる｜わんさかんさい」。**件数は「260か所以上」と下限で書く**。**スポットが書いてある数を下回ると `generate_spot_pages.py` が★で警告する**ので、その時は index.html の title・description・og・構造化データを直す。280を超えたら数字を上げてよい。「穴場」「おすすめ」「実際に訪問」は入れない（根拠が無い）。経緯はCLAUDE_history.md
 - canonical URL: 全ページに設定済み（spot.htmlはJSで動的更新）
 - JSON-LD構造化データ: index.htmlにWebSite、spot.jsでPlace（スポットごとに動的生成）
-- **AdSense**: 広告コードは2026-05-25に全HTMLから除去（ads.txtは残置）。不承認は2回とも「有用性の低いコンテンツ」（2026-04-19・09-12）＝コンテンツの価値の問題。アカウント ohsoccer3939@gmail.com（authuser=0）・pub-2097489177716087。**承認されたら広告コードを戻す**（復元手順・再申請の操作はCLAUDE_history.md）
+- **AdSense**: 広告コードは2026-05-25に全HTMLから除去（ads.txtは残置）。不承認は2回とも「有用性の低いコンテンツ」（2026-04-19・09-12）＝コンテンツの価値の問題。アカウントは運営者のGoogleアカウント（authuser=0。アドレスはこのファイルに書かない＝CLAUDE_history.md）・pub-2097489177716087。**承認されたら広告コードを戻す**（復元手順・再申請の操作はCLAUDE_history.md）
   - **対策は一次情報**（訪問・自前写真・訪問メモ `visit`・写真キャプション `captions`・`editorial.html`・最終確認日 `lastChecked`。いずれも公開済み）。**テキストをこれ以上磨いても同じ理由で落ちる**。本文は `C:/Users/imao_/Documents/wansakansai/adsense_recovery_plan_2026-09-12.md`
   - **新規スポットは「検索需要の根拠があり、訪問予定のあるもの」だけ追加する**（根拠は Search Console のクエリと `scripts/collect_suggest.py`、重点リストは `Documents/wansakansai/research/seasonal_targets_2026-09-12.md`。2AI検証してから載せ、2〜3週間以内に撮りに行く）。**例外: 運営者が実際に訪問して自前の写真がある場所は、需要が無くても載せてよい**（2AI検証・犬の可否・宿泊専用の扱いは通常どおり）
   - **★2026-12-21に3回目の審査をリクエストした（運営者判断）★** 条件のうち「検索上位10ページの半分以上に写真」だけ未達（2/9）のまま出した（ほかは写真あり34件・訪問メモ全件・ブログ9本・掲載情報ページと最終確認日で達成）。結果が来たら管理画面で理由を確かめ、承認なら広告コードを戻す。不承認ならまた上位ページの写真を足してから出す
@@ -220,7 +220,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - タスクID: wansakansai-danger-update
 - メール通知は変化・異常時のみ（send_notify.py wansakansai。「静かなのが正常」ポリシー＝上記「自動タスク共通方針」参照）。**更新の中身は `--changes-file` で 前→後 と理由・出典、判断依頼は `--pending-file` で項目ごとに本文へ入れる**（2026-09-14〜15・書き方はSKILL.md STEP 7。`--skipped` はエラーだけ。件名は中身に合わせて変わる）
 - ログ: C:\Users\imao_\.claude\logs\wansakansai_YYYY-MM-DD.log（自動削除なし）
-- Dropboxバックアップ: C:\Users\imao_\今電 Dropbox\今電　今尾笙夢\Claude_backup\自動タスク\wansakansai-danger-update\
+- Dropboxバックアップ: Dropbox の Claude_backup/自動タスク/wansakansai-danger-update/（フルパスは危険情報タスクの SKILL.md。個人名の入るパスはこのファイルに書かない）
 - 情報源: 自治体公式サイト + SNS（X、Instagram、Threads）
 - SNS情報は「SNS上の報告」等と明記し、公式情報と区別する
 - 1件だけの未確認情報は掲載しない（複数アカウントからの報告があるもののみ）
@@ -380,6 +380,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - 手段は組み込みの `/security-review` スキル＋手動コード監査
 - 重点チェック項目は `.claude/claude-security-guidance.md` にまとめてある（`/security-review`・手動監査時の参照リスト。`.claude/`はgitignore対象＝ローカルのみ）
 - 重点: ①データ/入力をinnerHTMLに入れない（XSS）②秘密情報・PAT URLをコミットしない③自動更新JSONにHTMLタグ混入させない
+- **★このリポジトリは公開（GitHub と wansakansai.com の両方から読める）。氏名・メールアドレス・個人名の入るパス（Dropboxのフルパス等）を、CLAUDE.md・docs・台本・コミットの文に書かない（2026-12-25）★** 作業用の物（CLAUDE.md・docs/・scripts/・blog/drafts/・直下の *.py・check_*.json）は _config.yml の exclude でサイトから外してある（GitHub のリポジトリからは読める）。**作業用のフォルダやファイルを増やしたら exclude にも足す**。data/ はサイトが使うので外さない。訪問写真の置き場は環境変数 WSK_PHOTO_DIR で渡す
 - **クライアントJSでデータをinnerHTMLに挿入する時は common.js の `escapeHtml()` を必ず通す**（spots.json/dangers.json由来の name/address/remarks/description等）。URLは `^https?://` のみ許可。静的生成側(generate_spot_pages.py)は html.escape＋JSON-LDは `<>&` エスケープ済み
 
 ## 注意事項

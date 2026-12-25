@@ -54,7 +54,8 @@ def process(input_path: str, output_path: str, keep: str | list = "all",
 
 
 if __name__ == "__main__":
-    SRC = r"C:\Users\imao_\今電 Dropbox\今電　今尾笙夢\わんさかんさい訪問写真\海フレ"
+    import os
+    SRC = os.path.join(os.environ.get("WSK_PHOTO_DIR", ""), "海フレ")  # 訪問写真の置き場は環境変数 WSK_PHOTO_DIR で渡す（個人名の入るパスを公開リポジトリに書かない・2026-12-25）
     DST = Path(__file__).resolve().parent.parent / "images" / "spots" / "umi-fureai-hiroba"
 
     # 各写真の処理仕様（elm: (入力ファイル名末尾時刻, 出力番号, keep指定)）

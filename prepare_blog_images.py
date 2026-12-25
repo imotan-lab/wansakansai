@@ -8,7 +8,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from blur_faces import detect_faces_yunet, blur_face_ellipse
 
-SRC_DIR = r"C:\Users\oh_so\今電 Dropbox\今電　今尾笙夢\わんさかんさい訪問写真\近つ飛鳥"
+SRC_DIR = os.path.join(os.environ.get("WSK_PHOTO_DIR", ""), "近つ飛鳥")  # 訪問写真の置き場は環境変数 WSK_PHOTO_DIR で渡す（個人名の入るパスを公開リポジトリに書かない・2026-12-25）
 DST_DIR = r"images/blog/chikatsu-asuka-sakura"
 WEB_WIDTH = 1200
 
