@@ -28,3 +28,4 @@ scripts/new_spot_queue.json
 scripts/new_spot_post_status.json
 # デザイン案の試作（本番には出さない）
 prototype/
+scripts/*.tmp

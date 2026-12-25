@@ -108,10 +108,13 @@ def main():
 
     progress["last_date"] = datetime.now().strftime("%Y-%m-%d")
 
-    PROGRESS_JSON.write_text(
+    # 一時ファイルに書いてから置き換える（書いている最中に落ちても、台帳が途中で切れない。2026-12-25）
+    tmp = PROGRESS_JSON.with_name(PROGRESS_JSON.name + ".tmp")
+    tmp.write_text(
         json.dumps(progress, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    tmp.replace(PROGRESS_JSON)
 
     print(f"updated counts for {len(ids)} spots: {','.join(ids)}")
     if args.pending_clear:

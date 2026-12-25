@@ -66,7 +66,10 @@ def main() -> int:
     if args.orphans:
         spots = json.loads(SPOTS.read_text(encoding="utf-8"))
         ids = {s["id"] for s in spots}
-        orphans = [x for x in hist if x.get("spot_id") and x["spot_id"] not in ids]
+        # 危険情報の投稿はスポットではないので比べない（2026-12-25。53件のうち48件が危険情報で、
+        # 本当に確かめる物が埋もれていた）
+        orphans = [x for x in hist if x.get("spot_id") and x["spot_id"] not in ids
+                   and x.get("post_type") != "danger" and not str(x["spot_id"]).startswith("danger-")]
         if not orphans:
             print("削除漏れ候補なし（投稿済みスポットはすべて掲載中）")
             return 0

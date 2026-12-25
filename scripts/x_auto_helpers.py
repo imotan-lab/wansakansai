@@ -144,7 +144,9 @@ def fetch_jma_weather(prefecture: str) -> dict | None:
         req = Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urlopen(req, timeout=10) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-    except (URLError, TimeoutError, json.JSONDecodeError):
+    except Exception:
+        # 天気は雨の日の一言を足すための飾り。取れない理由を問わず「天気なし」で先へ進む
+        # （以前は3種類のエラーしか受けず、接続が途中で切れると投稿そのものが落ちた。2026-12-25）
         return None
 
     # data[0]: 短期予報、data[0]["timeSeries"][0]: 天気
@@ -154,7 +156,7 @@ def fetch_jma_weather(prefecture: str) -> dict | None:
         # 正規化: 全角スペース除去
         weather_today = re.sub(r"\u3000+", " ", weather_today).strip()
         return {"today_weather": weather_today}
-    except (KeyError, IndexError):
+    except Exception:
         return None
 
 
@@ -175,8 +177,11 @@ def load_history() -> dict:
 
 def save_history(history: dict):
     HISTORY_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(HISTORY_PATH, "w", encoding="utf-8") as f:
+    # 一時ファイルに書いてから置き換える（書いている最中に落ちても、履歴が途中で切れない。2026-12-25）
+    tmp = HISTORY_PATH.with_name(HISTORY_PATH.name + ".tmp")
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(history, f, ensure_ascii=False, indent=2)
+    tmp.replace(HISTORY_PATH)
 
 
 def days_since_last_post(history: dict, spot_id: str) -> int | None:

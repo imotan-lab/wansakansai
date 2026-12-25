@@ -1,5 +1,5 @@
 """
-spots.json のうち、チェック回数が少ない順に次のチェック対象を返す。
+spots.json のうち、最後に見た日が古い順に次のチェック対象を返す（2026-12-25 に「回数の少ない順」から変更）。
 
 進捗ファイル: C:\\Users\\imao_\\Documents\\wansakansai\\spot_check_progress.json
 形式: { "check_counts": { "spot-id": N, ... }, "pending_layout_ids": [...], ... }
@@ -13,7 +13,8 @@ spots.json のうち、チェック回数が少ない順に次のチェック対
 ソート順:
   0) 期限付き情報（temporary）の期限が近いスポット ← カウントを無視して最優先
   1) シーズン前の見直し（紅葉・桜の期間中、まだ見ていない名所を1回に1件まで）
-  2) check_counts の昇順（少ない順）
+  2) 最後に見た日（last_checked）の古い順。日付が無いもの（新しく足したスポット）は最優先
+  2') 日付が同じなら check_counts の昇順（少ない順）
   3) spots.json 内の元の順番（追加順）の昇順
 
 シーズン前の見直しについて（2026-11-26追加・運営者と決定）:
@@ -187,12 +188,22 @@ def main():
     def seen_today(sid):
         return parse_day(last_checked.get(sid)) == today
 
+    # ★最後に見た日が古い順に並べる（2026-12-25）★ 以前は回数の少ない順だけで並べていたため、
+    # 期限や季節の割り込みで回数が増えたスポットが、ほかが追いつくまで何か月も回ってこなかった
+    # （東部公園は15回で84日見直されず、地図の位置のずれが残っていた）。
+    # 日付が無いもの（新しく足した・台帳に無い）と未来の日付は、いちばん古い扱い＝最優先。
+    # 日付が同じなら、これまでどおり回数の少ない順 → spots.json の順。
+    def last_seen_ord(sid):
+        d = parse_day(last_checked.get(sid))
+        return d.toordinal() if d and d <= today else 0
+
     ranked = sorted(
         enumerate(spots),
         key=lambda x: (
             0 if x[1]["id"] in recheck else (1 if x[1]["id"] in season_pick else 2),
             season_pick.index(x[1]["id"]) if x[1]["id"] in season_pick else 0,
             0 if x[1]["id"] in recheck else (1 if seen_today(x[1]["id"]) else 0),
+            last_seen_ord(x[1]["id"]),
             counts.get(x[1]["id"], 0),
             x[0],
         ),

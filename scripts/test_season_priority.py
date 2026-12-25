@@ -120,6 +120,19 @@ for x in low:
 o, _ = run("2027-06-01", p)
 check("今日見たものは後ろへ", not any(r["id"] in low for r in o))
 
+# 9b) 回数が多くても、最後に見た日がいちばん古いものが先（2026-12-25）
+p = {"check_counts": {s["id"]: 5 for s in spots}, "last_checked": {s["id"]: "2027-05-20" for s in spots}}
+old1 = other[5]
+p["check_counts"][old1] = 20
+p["last_checked"][old1] = "2027-04-01"
+o, _ = run("2027-06-01", p)
+check("回数が多くても、最後に見た日が古いものが先", bool(o) and o[0]["id"] == old1)
+# 日付が無いもの（新しく足したスポット）は、それよりも先
+new1 = other[6]
+del p["last_checked"][new1]
+o, _ = run("2027-06-01", p)
+check("日付の無い新しいスポットが最優先", bool(o) and o[0]["id"] == new1 and o[1]["id"] == old1)
+
 # 10) 壊れた入力で止まらない
 for name, prog in (("last_checked が null", {"check_counts": {}, "last_checked": None}),
                    ("日付が数値・配列", {"check_counts": {}, "last_checked": {k: 20271001 for k in koyo[:3]} | {k: [1] for k in koyo[3:6]}}),
