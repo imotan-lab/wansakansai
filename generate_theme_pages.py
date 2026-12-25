@@ -29,6 +29,24 @@ def _dog_run(s):
     return s.get("dogRun") or {}
 
 
+# 「完全無料」に載せない場所（2026-12-26・運営者「全て無料じゃないとダメ」）。
+# 入場料・駐車場・ドッグランの値だけでは分からない、店の注文代や時期によって有料になる物をここに書く。
+# 使う人だけが払う園内の別の施設（博物館・キャンプ場など）は理由にしない
+NOT_FREE = {
+    "dog-cafe-three-c": "店（注文が必要）",
+    "stellar-cafe": "店（注文が必要）",
+    "r-cafe": "店（注文と犬の利用料）",
+    "cafe-anera": "店（注文が必要）",
+    "kinoshita-ryoriten": "店（注文が必要）",
+    "kutsuki-asahiya": "店（注文が必要）",
+    "kuromaro-no-sato": "川遊びの広場が4〜9月の土日祝は有料",
+    "taga-taisha": "駐車場が初詣の時期に有料",
+    "keino-matsubara": "駐車場が海水浴の期間に有料",
+    "sumoto-ohama-park": "駐車場が海水浴の期間に有料",
+    "harima-chuo-park": "駐車場が催しの日に有料",
+    "yodogawa-sewaritei-sakuradeai": "桜まつりの期間に協力金",
+}
+
 THEMES = [
     {"slug": "dogrun-free", "navTitle": "無料ドッグラン", "lead": "無料で使えるドッグランがある公園。",
      "filter": lambda s: bool(_dog_run(s).get("available") and _dog_run(s).get("free"))},
@@ -42,10 +60,12 @@ THEMES = [
      "filter": lambda s: "water" in _tags(s)},
     {"slug": "rain", "navTitle": "雨でもOK", "lead": "屋根付き・屋内で、雨の日も楽しめるスポット。",
      "filter": lambda s: "rain" in _tags(s)},
-    {"slug": "free", "navTitle": "完全無料で行ける", "lead": "入場料も駐車場も無料。お財布にやさしいお出かけ先。",
+    {"slug": "free", "navTitle": "完全無料で行ける", "lead": "入場料も駐車場もドッグランも無料。お財布にやさしいお出かけ先。",
      "filter": lambda s: bool((s.get("admission") or {}).get("free")
                               and (s.get("parking") or {}).get("available")
-                              and (s.get("parking") or {}).get("free"))},
+                              and (s.get("parking") or {}).get("free")
+                              and (not _dog_run(s).get("available") or _dog_run(s).get("free"))
+                              and s["id"] not in NOT_FREE)},
 ]
 
 PREF_RE = re.compile(r"^(北海道|東京都|京都府|大阪府|.+?県)")

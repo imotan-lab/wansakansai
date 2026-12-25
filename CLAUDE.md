@@ -371,6 +371,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 ## テーマ別まとめページ（themes/）
 - 目的・季節別に犬連れスポットを集約する固有URLのランディング群（SEO・AdSense審査でのページ厚み増を狙う）
 - 配置: `themes/` 配下に静的HTML。一覧hubは `themes/index.html`
+- **「完全無料」は全部無料の場所だけ**（2026-12-26・運営者）。店・時期で有料になる場所は generate_theme_pages.py の NOT_FREE に足す
 - 現在7テーマ: dogrun-free（無料ドッグラン）/ dogrun（ドッグラン全）/ sakura（桜）/ koyo（紅葉）/ water（水遊び）/ rain（雨でもOK）/ free（完全無料）
 - **★一覧・件数は `generate_theme_pages.py` が生HTMLに書き込む（2026-10-04）★** テーマの定義（filter）はこのスクリプトの `THEMES` が唯一の正本。`generate_spot_pages.py` の最後から呼ばれるのでスポットの変更に自動で追従する。各ページの `THEME_LIST_START`〜`END`・index の `THEME_GRID_START`〜`END` の間だけを書き換え、導入文とmetaは手書き
 - 各テーマページは**固有の導入文＋選び方のポイント**を必ず置く（薄い量産ページ化を避けるため。文体はabout.html同様のです・ます調でOK＝spots.jsonのremarks文体ルールは適用しない）
