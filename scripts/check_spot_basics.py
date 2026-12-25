@@ -129,10 +129,26 @@ def check_geo(s, geo_ok):
     return "要確認", "名前でも住所でも位置が引けない"
 
 
-def fetch(url, want_body=False):
+def certifi_context():
+    """certifi の証明書の束だけで確かめる文脈を返す（無ければ None）。
+
+    Windows の証明書ストアに期限切れの古い証明書が残っていると、正しいサイトでも
+    「certificate has expired」になる（2026-12-25・Let's Encrypt の新しい鎖のサイト4件が
+    毎回「証明書が期限切れ」と出た。curl と openssl では正常）。サイト側の期限切れと
+    区別するため、失敗した時だけこの束で確かめ直す。
+    """
+    try:
+        import ssl
+        import certifi
+        return ssl.create_default_context(cafile=certifi.where())
+    except Exception:
+        return None
+
+
+def fetch(url, want_body=False, ctx=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "ja"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=25, context=ctx) as r:
             cs = (r.headers.get_content_charset() or "utf-8").lower()
             cs = {"windows-31j": "cp932", "shift_jis": "cp932", "x-sjis": "cp932"}.get(cs, cs)
             body = r.read(400_000).decode(cs, errors="replace") if want_body else ""
@@ -140,7 +156,16 @@ def fetch(url, want_body=False):
     except urllib.error.HTTPError as e:
         return e.code, url, ""
     except Exception as e:
-        return None, f"{type(e).__name__}: {e}", ""
+        msg = f"{type(e).__name__}: {e}"
+        if ctx is None and "CERTIFICATE_VERIFY_FAILED" in msg:
+            # このPCの証明書ストアのせいか、サイトのせいかを分ける
+            ctx2 = certifi_context()
+            if ctx2 is not None:
+                code, final, body = fetch(url, want_body, ctx=ctx2)
+                if code is not None:
+                    log(f"[cert-retry] {url} はこのPCの証明書ストアでは検証に失敗、certifi の束では通った（サイトは正常）")
+                    return code, final, body
+        return None, msg, ""
 
 
 def host(u):

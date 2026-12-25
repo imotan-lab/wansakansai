@@ -63,6 +63,9 @@ def detect_prefecture(location: str) -> str | None:
     # 府県名がそのまま書いてあればそれを先に使う（2026-11-25。「近江八幡市」が京都の「八幡」に当たっていた）
     full = {"大阪府": "大阪", "兵庫県": "兵庫", "京都府": "京都", "奈良県": "奈良", "滋賀県": "滋賀", "和歌山県": "和歌山"}
     hits = sorted((location.find(k), v) for k, v in full.items() if k in location)
+    if len(hits) >= 2:
+        # 複数の府県にまたがる項目は、先頭の府県のタグにしない（関西のタグにする）
+        return None
     if hits:
         return hits[0][1]
     for pref, keywords in PREF_KEYWORDS.items():
@@ -128,8 +131,18 @@ def shorten_location(location: str):
 
     cands = [loc]
 
-    # 2. 括弧（全角・半角）より前だけ
-    head = re.split(r"[（(]", loc, maxsplit=1)[0].strip("、・ 　")
+    # 2. 括弧（全角・半角）の中身だけを落とす
+    #    以前は最初の括弧より後ろを全部捨てていたため、複数の府県にまたがる項目が
+    #    先頭の「大阪府北部」だけになり、中身が変わっても同じ文面が続いた（2026-12-25）。
+    head = loc
+    while True:
+        cut = re.sub(r"[（(][^（()）]*[）)]", "", head)
+        if cut == head:
+            break
+        head = cut
+    # 閉じていない括弧が残ったら、そこから後ろは捨てる（括弧を開いたまま終わらせない）
+    head = re.split(r"[（(]", head, maxsplit=1)[0]
+    head = re.sub(r"[、・]{2,}", "、", head).strip("、・ 　")
     if head and head != loc:
         cands.append(head)
     base = head or loc
