@@ -39,7 +39,6 @@ NOT_FREE = {
     "cafe-anera": "店（注文が必要）",
     "kinoshita-ryoriten": "店（注文が必要）",
     "kutsuki-asahiya": "店（注文が必要）",
-    "kuromaro-no-sato": "川遊びの広場が4〜9月の土日祝は有料",
     "taga-taisha": "駐車場が初詣の時期に有料",
     "keino-matsubara": "駐車場が海水浴の期間に有料",
     "sumoto-ohama-park": "駐車場が海水浴の期間に有料",
