@@ -801,6 +801,18 @@ def build_index_html(spots: list) -> str:
 '''
 
 
+def reopened_blog_notes(spots):
+    """ブログに書いた「ドッグランは今は利用できない」を、戻す時が来た物だけ返す（2026-12-26）。
+    記事に <!-- 復旧したら戻す:dogrun:スポットID … --> の印を置いておくと、
+    spots.json のドッグランが「あり」に戻った時に知らせる。戻したら印ごと消す"""
+    ok = {s["id"] for s in spots if (s.get("dogRun") or {}).get("available") is True}
+    found = []
+    for p in sorted((PROJECT_DIR / "blog").glob("*.html")):
+        ids = set(re.findall(r"<!-- 復旧したら戻す:dogrun:([a-z0-9-]+)", p.read_text(encoding="utf-8")))
+        found += [(p.name, sid) for sid in sorted(ids & ok)]
+    return found
+
+
 def main():
     with open(SPOTS_JSON, encoding="utf-8") as f:
         spots = json.load(f)
@@ -846,6 +858,8 @@ def main():
     if unknown:
         # 記事が存在しないスポットへリンクしている（スポットの削除・ID変更の取り残し）
         print("★ブログが、存在しないスポットにリンクしている: " + ", ".join(unknown))
+    for name, sid in reopened_blog_notes(spots):
+        print("★ブログの文を戻す時が来た: blog/{} の「ドッグランは今は利用できない」（{} のドッグランが「あり」に戻った）".format(name, sid))
     print("ブログ記事から逆リンクを出したスポット: {}件".format(sum(1 for s in spots if s["id"] in blog_index)))
     # トップページのタイトル・説明文は「270か所以上」のように件数の下限を書いている（2026-09-25）。
     # スポットを削除して下回ると嘘になるので、再生成のたびに点検する
