@@ -42,19 +42,9 @@
   document.querySelectorAll('[data-total]').forEach(el => { el.textContent = spots.length; });
   document.querySelectorAll('[data-visited]').forEach(el => { el.textContent = spots.filter(s => s.visited).length; });
 
-  // カタカナ→ひらがな変換
-  function kataToHira(str) {
-    return str.replace(/[ァ-ヶ]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
-  }
-  // 検索用の正規化（カタカナ→ひらがな、記号除去、小文字化）
-  function normalizeForSearch(str) {
-    return kataToHira(str.toLowerCase()).replace(/[・\-\s　]/g, '');
-  }
-  // 検索マッチング（name, aliases, addressを対象）
-  function matchesSearch(spot, query) {
-    const q = normalizeForSearch(query);
-    return [spot.name, ...(spot.aliases || []), spot.address].some(f => normalizeForSearch(f).includes(q));
-  }
+  // 検索（名前・別名・住所・市町村の読み・条件の言葉）。中身は js/search.js
+  const findSpots = createSpotSearch(spots);
+  const wantsRun = () => activeFilters.has('dogrun') || findSpots.wantsRun(activeSearch);
 
   let searchTimer = null;
   searchInput.addEventListener('input', () => {
@@ -98,10 +88,10 @@
       { id: 'stay-only', label: '宿泊専用', test: s => has(s, 'stay-only') },
     ]},
     // 犬のサイズ（2026-09-21）。dogSize は「そのサイズの犬がスポットの目的を果たせるか」。
-    // 「ドッグラン」と同時に押している時だけ、ドッグランだけの制限（dogRun.maxSize）も見る。
+    // 「ドッグラン」と同時に押している時（検索の言葉に入れた時も）だけ、ドッグランだけの制限（dogRun.maxSize）も見る。
     { label: '犬のサイズ', filters: [
-      { id: 'size-medium', label: '中型犬OK', test: s => dogSizeAllows(s, 'medium') && (!activeFilters.has('dogrun') || dogRunSizeAllows(s, 'medium')) },
-      { id: 'size-large', label: '大型犬OK', test: s => dogSizeAllows(s, 'large') && (!activeFilters.has('dogrun') || dogRunSizeAllows(s, 'large')) },
+      { id: 'size-medium', label: '中型犬OK', test: s => dogSizeAllows(s, 'medium') && (!wantsRun() || dogRunSizeAllows(s, 'medium')) },
+      { id: 'size-large', label: '大型犬OK', test: s => dogSizeAllows(s, 'large') && (!wantsRun() || dogRunSizeAllows(s, 'large')) },
       { id: 'small-dog-only', label: '小型犬のみ', test: s => !dogSizeAllows(s, 'medium') },
     ]},
     // 運営者が実際に行った場所だけ（2026-11-25・運営者の依頼。判子の付いたスポット）
@@ -301,7 +291,10 @@
       const groups = FILTER_GROUPS.map(g => g.filters.filter(f => activeFilters.has(f.id))).filter(fs => fs.length > 0);
       filtered = filtered.filter(s => groups.every(fs => fs.some(f => f.test(s))));
     }
-    if (activeSearch) filtered = filtered.filter(s => matchesSearch(s, activeSearch));
+    if (activeSearch) {
+      const found = findSpots(activeSearch, activeFilters.has('dogrun'));
+      filtered = filtered.filter(s => found.has(s));
+    }
     if (userLat !== null && userLng !== null) {
       filtered.forEach(s => { s._distance = calcDistance(userLat, userLng, s.lat, s.lng); });
       filtered.sort((a, b) => a._distance - b._distance);
