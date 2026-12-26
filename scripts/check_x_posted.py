@@ -67,6 +67,10 @@ def main() -> int:
     if args.orphans:
         spots = json.loads(SPOTS.read_text(encoding="utf-8"))
         ids = {s["id"] for s in spots}
+        # 掲載をやめても、元のアドレスから代わりのページへ案内している物はXに残してよい（2026-12-26）
+        moved = PROJECT / "scripts" / "moved_spots.json"
+        if moved.is_file():
+            ids |= set(json.loads(moved.read_text(encoding="utf-8")))
         # x_gone は「Xからもう消えている」と確かめた日（2026-12-26）
         # 危険情報の投稿はスポットではないので比べない（2026-12-25。53件のうち48件が危険情報で、
         # 本当に確かめる物が埋もれていた）

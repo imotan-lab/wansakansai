@@ -6963,53 +6963,6 @@
     "officialUrl": "https://www.wakayama-kanko.or.jp/spots/detail_33.html"
   },
   {
-    "id": "toretore-ichiba",
-    "lastChecked": "2026-12-11",
-    "name": "とれとれ市場 南紀白浜",
-    "aliases": [
-      "とれとれいちば",
-      "とれとれ市場",
-      "とれとれマーケット",
-      "南紀白浜とれとれ市場"
-    ],
-    "address": "和歌山県西牟婁郡白浜町堅田2521",
-    "lat": 33.681387,
-    "lng": 135.375197,
-    "parking": {
-      "available": true,
-      "free": true
-    },
-    "toilet": {
-      "available": true,
-      "western": true
-    },
-    "dogRun": {
-      "available": false,
-      "free": false,
-      "separated": false,
-      "detail": ""
-    },
-    "admission": {
-      "free": true,
-      "fee": ""
-    },
-    "visited": false,
-    "tags": [],
-    "remarks": "西日本最大級の海鮮マーケット。営業時間8:30〜18:30（食事のオーダーストップ17:30頃）、不定休。普通車777台の無料大型駐車場あり。営業時間外は駐車場・トイレとも利用できない。【犬連れ注意】主役は屋内の市場で、屋内の市場・BBQコーナーへは犬をバッグやケージに入れても持ち込み不可。犬連れで過ごせるのは屋外のみで、屋外テラス席（味処エリア）を犬連れで使えるかは事前確認推奨。テラスを使える場合は、購入した海鮮丼やたこ焼き等をテラスで食べる形になる。昼時は混雑するため、テラス席を使うなら早めの時間帯がおすすめ。マグロ解体ショーや踊りたこ焼き、生鰹藁焼きなどが人気。隣接地に犬と泊まれる宿泊施設「とれとれヴィレッジ」があるが、犬と泊まれる部屋は8室だけで10kg以下の小型犬に限る。",
-    "imageUrl": "images/spots/toretore-ichiba/1.jpg",
-    "images": [
-      "images/spots/toretore-ichiba/1.jpg",
-      "images/spots/toretore-ichiba/2.jpg"
-    ],
-    "captions": [
-      "入口",
-      "食事処の丼"
-    ],
-    "officialUrl": "https://toretore.com/ichiba/",
-    "dogArea": "outdoor-only",
-    "stayKeyword": "白浜"
-  },
-  {
     "id": "shirarahama",
     "lastChecked": "2026-12-11",
     "name": "白良浜",

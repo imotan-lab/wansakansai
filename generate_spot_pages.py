@@ -21,6 +21,7 @@ BASE_URL = "https://wansakansai.com"
 PROJECT_DIR = Path(__file__).resolve().parent
 SPOTS_DIR = PROJECT_DIR / "spots"
 SPOTS_JSON = PROJECT_DIR / "data" / "spots.json"
+MOVED_JSON = PROJECT_DIR / "scripts" / "moved_spots.json"
 
 PREF_RE = re.compile(r"^(大阪府|兵庫県|京都府|奈良県|滋賀県|和歌山県)")
 
@@ -916,6 +917,40 @@ def reopened_blog_notes(spots):
     return found
 
 
+def write_moved(spots):
+    """掲載をやめたスポットの元のアドレスから、代わりのページへ案内する（2026-12-26）。
+    検索・X・お気に入りの古いリンクから来た人を「見つかりません」にしないため。
+    案内先は scripts/moved_spots.json（スポットID → サイトの根からのパス）"""
+    if not MOVED_JSON.exists():
+        return
+    ids = {s["id"] for s in spots}
+    for sid, to in json.loads(MOVED_JSON.read_text(encoding="utf-8")).items():
+        if sid in ids:
+            print("★掲載中のスポットに案内先が残っている（案内は作らない）: " + sid)
+            continue
+        page, _, frag = to.partition("#")
+        target = PROJECT_DIR / page
+        if not target.is_file() or (frag and f'id="{frag}"' not in target.read_text(encoding="utf-8")):
+            print("★案内先が見つからない（案内は作らない）: {} -> {}".format(sid, to))
+            continue
+        h = html.escape("../" + to)
+        (SPOTS_DIR / f"{sid}.html").write_text(f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ページを移動しました - わんさかんさい</title>
+  <link rel="canonical" href="https://wansakansai.com/{html.escape(page)}">
+  <meta http-equiv="refresh" content="0; url={h}">
+</head>
+<body>
+  <p>このスポットの掲載は終わりました。<a href="{h}">運営者が行った時のブログ記事を読む</a></p>
+</body>
+</html>
+""", encoding="utf-8", newline="\n")
+        print("掲載をやめたスポットの案内: spots/{}.html -> {}".format(sid, to))
+
+
 def main():
     with open(SPOTS_JSON, encoding="utf-8") as f:
         spots = json.load(f)
@@ -925,11 +960,13 @@ def main():
     # 既存の html ファイルをクリア（spots.jsonに無いスポットの古いファイル削除）
     # index.html は全スポット一覧ページなので削除対象から除外する
     existing_ids = {s["id"] for s in spots}
+    # 掲載をやめた後の案内ページ（write_moved が作り直す）は消さず、削除の件数にも数えない
+    moved_ids = set(json.loads(MOVED_JSON.read_text(encoding="utf-8"))) if MOVED_JSON.exists() else set()
     deleted = 0
     for f in SPOTS_DIR.glob("*.html"):
         if f.stem == "index":
             continue
-        if f.stem not in existing_ids:
+        if f.stem not in existing_ids and f.stem not in moved_ids:
             f.unlink()
             deleted += 1
 
@@ -951,6 +988,7 @@ def main():
         spots = [s for s in spots if s not in no_dog]
         existing_ids = {s["id"] for s in spots}
 
+    write_moved(spots)
     make_thumbs(spots)
     write_top(spots)
     blog_index = load_blog_index()
