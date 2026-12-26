@@ -73,7 +73,7 @@
 - **一部エリアのみ不可は付けない**（大阪城公園の天守閣内・彦根城の天守・櫓・三井寺の堂内・あわじ花さじきのテラス棟など。主役が屋外なので「犬連れOK」で正しい）。境界的な例（道の駅うずしお）はCLAUDE_history.md
 
 ### 犬のサイズ（`dogSize` / `dogRun.maxSize`・2026-09-21にフィルター化・ユーザー判断）
-`dogSize.{small,medium,large}` は**「そのサイズの犬がそのスポットの目的を果たせるか」**。`false` は「入れない」と確認できた時だけ。項目が無ければ入れる扱い。**ドッグランだけの制限は `dogRun.maxSize`（small|medium|large）に分けて持つ**（公園は歩けるがランは小型専用、という型を丸ごと「大型不可」にしない）。トップの絞り込み「犬のサイズ」は dogSize を見て、**「ドッグラン」と同時に押している時だけ maxSize も見る**。`small-dog-only` タグは `dogSize.medium=false` と必ず一致させる。判定は `js/common.js` の `dogSizeAllows` / `dogRunSizeAllows` / `dogSizeWarnings` と `generate_spot_pages.py` の2か所にあり、片方だけ直さない。**エリア分けの境目（10kg未満は小型エリア等）は制限ではない**ので dogSize に反映せず、数字は remarks に残す。抱っこ・カート限定（`dogArea=carry-only`）はサイズ制限とは別だが、受付から先が抱っこ必須で現実に中型以上が無理なら medium=false にする
+`dogSize.{small,medium,large}` は**「そのサイズの犬がそのスポットの目的を果たせるか」**。`false` は「入れない」と確認できた時だけ。項目が無ければ入れる扱い。**ドッグランだけの制限は `dogRun.maxSize`（small|medium|large）に分けて持つ**（公園は歩けるがランは小型専用、という型を丸ごと「大型不可」にしない）。トップの絞り込み「犬のサイズ」は dogSize を見て、**「ドッグラン」と同時に押している時だけ maxSize も見る**。`small-dog-only` タグは `dogSize.medium=false` と必ず一致させる。検索に出る題名と説明文にも「小型犬のみ」「中型犬まで」「宿泊専用」を出す（`limit_labels`・2026-12-26）。判定は `js/common.js` の `dogSizeAllows` / `dogRunSizeAllows` / `dogSizeWarnings` と `generate_spot_pages.py` の2か所にあり、片方だけ直さない。**エリア分けの境目（10kg未満は小型エリア等）は制限ではない**ので dogSize に反映せず、数字は remarks に残す。抱っこ・カート限定（`dogArea=carry-only`）はサイズ制限とは別だが、受付から先が抱っこ必須で現実に中型以上が無理なら medium=false にする
 **★3つとも false にしない★** 公式が範囲を限らず犬を禁じている施設は「掲載しない施設」で、dogSize で表す状態ではない（全部 false にすると「小型犬のみ入場可」と出る）。犬が入れないと分かったら**値を直さずに人に聞き、人が決めたら対話セッションでデータから外す**（トップの一覧やテーマ別ページは spots.json を直接読むので、外すのが正しい対処）。**公開前に `python scripts/check_spot_data.py` を流す**（自動タスクの STEP 8 に組み込み済み）
 
 ### 期限付きの情報（`temporary`・任意項目・2026-09-09導入）

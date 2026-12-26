@@ -85,6 +85,22 @@ def carry_label(spot: dict) -> str:
     return label if isinstance(label, str) and label.strip() else "抱っこ・カート"
 
 
+def limit_labels(spot: dict) -> list[str]:
+    """「犬連れOK」だけだと行ってから困る条件（宿泊専用・犬のサイズ）。題名と説明文に出す（2026-12-26・運営者決定）。
+
+    サイズの見方は js/common.js の dogSizeAllows と同じ（false と書いてある時だけ不可。ドッグランだけの制限は数えない）。
+    """
+    labels = []
+    if "stay-only" in (spot.get("tags") or []):
+        labels.append("宿泊専用")
+    size = spot.get("dogSize") or {}
+    if size.get("medium") is False:
+        labels.append("小型犬のみ")
+    elif size.get("large") is False:
+        labels.append("中型犬まで")
+    return labels
+
+
 def build_title(spot: dict) -> str:
     """スポット名｜犬連れOK・特徴（都道府県）- わんさかんさい
 
@@ -105,7 +121,8 @@ def build_title(spot: dict) -> str:
     elif _dog_area == "carry-only":
         features = [f"犬連れは{carry_label(spot)}のみ"]
     else:
-        features = ["犬連れOK"]
+        # 条件は「犬連れOK」とひと続きにして、長い名前でも削られないようにする
+        features = ["・".join(["犬連れOK"] + limit_labels(spot))]
     dogrun = spot.get("dogRun") or {}
     if dogrun.get("available"):
         features.append("ドッグラン")
@@ -172,7 +189,8 @@ def build_description(spot: dict) -> str:
     elif spot.get("dogArea") == "carry-only":
         lead = f"{spot['name']}は{pref_short}の犬連れスポット（{carry_label(spot)}での同伴のみ可）。"
     else:
-        lead = f"{spot['name']}は{pref_short}の犬連れOKスポット。"
+        limits = "・".join(limit_labels(spot))
+        lead = f"{spot['name']}は{pref_short}の犬連れOKスポット{f'（{limits}）' if limits else ''}。"
 
     return (
         f"{lead}"
