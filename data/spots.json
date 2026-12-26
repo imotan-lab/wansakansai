@@ -2194,7 +2194,7 @@
   },
   {
     "id": "yabase-kihan-park",
-    "lastChecked": "2026-11-19",
+    "lastChecked": "2026-12-26",
     "name": "矢橋帰帆島公園",
     "address": "滋賀県草津市矢橋町字帰帆2108",
     "lat": 35.006696,
@@ -2234,7 +2234,8 @@
       "やばせきはんとうこうえん"
     ],
     "tags": [
-      "sakura"
+      "sakura",
+      "koyo"
     ]
   },
   {
@@ -3930,7 +3931,7 @@
   },
   {
     "id": "seseragi-no-sato-koura",
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-26",
     "name": "道の駅 せせらぎの里こうら",
     "address": "滋賀県犬上郡甲良町金屋1549-4",
     "lat": 35.201897,
@@ -7520,13 +7521,13 @@
     "id": "world-bokujo",
     "temporary": [
       {
-        "note": "12月25日から1月6日までは冬休み期間として毎日営業",
+        "note": "12月25日から1月6日までは冬休み期間として毎日営業。12月25日のように16:00に閉園する日もある",
         "until": "2027-01-06",
         "source": "https://www.worldranch.co.jp/",
         "onExpire": "冬休み期間が終われば2月末まで土日祝のみの営業に戻る。公式トップのお知らせで確かめてからこの要素を削除する"
       }
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-26",
     "name": "ワールド牧場",
     "address": "大阪府南河内郡河南町白木1456-2",
     "lat": 34.4754,
@@ -10601,7 +10602,7 @@
   },
   {
     "id": "koriyama-jo-seki",
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-26",
     "name": "郡山城跡公園",
     "address": "奈良県大和郡山市城内町560-1他",
     "lat": 34.6519,
@@ -10642,7 +10643,7 @@
         "note": "近隣の三の丸駐車場は老朽化により閉鎖され、解体工事のため利用できない",
         "until": "2026-12-31",
         "source": "https://www.city.yamatokoriyama.lg.jp/soshiki/suisin/1_1/kintetsukoriyamastationnews/17440.html",
-        "onExpire": "工事の完了と駐車場の再開を確認してから note を削除する"
+        "onExpire": "解体工事の完了を市の整備事業ページで確認したら note を削除する（駐車場は2026年5月に閉鎖済みで再開しない）"
       },
       {
         "note": "市役所の来庁者用駐車場が土日祝に限り一般開放されている。利用は21:30まで、2時間以内は無料で2時間を超えると1回500円",
@@ -12392,9 +12393,15 @@
         "until": "2027-01-02",
         "source": "https://whatawon.co.jp/newyearholidays2026/",
         "onExpire": "1月3日の通常営業の再開を公式のお知らせで確かめてからこの要素を削除する"
+      },
+      {
+        "note": "12月29日から1月3日までは、ドッグランの料金が平日でも土日祝料金になる",
+        "until": "2027-01-03",
+        "source": "https://whatawon.co.jp/info_dogrun/",
+        "onExpire": "期間が終わったらこの要素を削除する"
       }
     ],
-    "lastChecked": "2026-12-23",
+    "lastChecked": "2026-12-26",
     "name": "WHATAWON（ワタワン）",
     "address": "大阪府岸和田市岸の丘町1丁目32-1",
     "lat": 34.431496,
