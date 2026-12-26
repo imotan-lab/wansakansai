@@ -133,7 +133,7 @@ async function renderSeasonNotes() {
           <span class="danger-card-type">${escapeHtml(d.type)}</span>
           <p class="danger-card-summary">${escapeHtml(summaryOf(d))}</p>
           <details class="danger-detail">
-            <summary>詳しく見る</summary>
+            <summary><span class="when-closed">詳しく見る</span><span class="when-open">閉じる</span></summary>
             ${paragraphize(d.description)}
           </details>
           ${linksHtml}

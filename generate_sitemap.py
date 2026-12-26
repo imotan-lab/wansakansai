@@ -25,6 +25,11 @@ PROJECT_DIR = Path(__file__).resolve().parent
 LASTMOD_LEDGER = Path(r'C:/Users/imao_/Documents/wansakansai/sitemap_lastmod.json')
 
 
+DATA_OF = {
+    'danger.html': ['data/dangers.json', 'data/seasonal_notes.json'],
+}
+
+
 def page_file(loc):
     """sitemap の URL → リポジトリの中のファイル"""
     rel = loc[len(BASE_URL) + 1:]
@@ -40,6 +45,12 @@ def fingerprint(path):
         return ''
     html = re.sub(r'\?v=\d+', '', html)          # 読み込み番号だけの違いは変更に数えない
     html = html.replace('\r\n', '\n')
+    # 中身を js がデータから描くページは、そのデータが変わった日も「変わった日」に数える（2026-12-26）
+    for rel in DATA_OF.get(path.relative_to(PROJECT_DIR).as_posix(), []):
+        try:
+            html += (PROJECT_DIR / rel).read_text(encoding='utf-8').replace('\r\n', '\n')
+        except OSError:
+            pass
     return hashlib.sha256(html.encode('utf-8')).hexdigest()[:16]
 
 
@@ -69,6 +80,8 @@ def save_ledger(d):
 
 with open(PROJECT_DIR / 'data' / 'spots.json', 'r', encoding='utf-8') as f:
     spots = json.load(f)
+# 犬がどのサイズも入れないスポットは generate_spot_pages.py がページを作らないので、ここでも外す
+spots = [s for s in spots if not all((s.get('dogSize') or {}).get(k) is False for k in ('small', 'medium', 'large'))]
 
 static_pages = [
     {"loc": f"{BASE_URL}/",             "changefreq": "weekly",  "priority": "1.0"},

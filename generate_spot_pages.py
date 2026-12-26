@@ -145,6 +145,9 @@ def build_title(spot: dict) -> str:
     return f"{name}｜{features[0]}（{pref_short}）{suffix}"
 
 
+DESC_MAX = 120   # 検索結果の説明文の長さの目安（字）
+
+
 def build_description(spot: dict) -> str:
     """スポットの犬連れ情報を120字前後で要約する meta description。
 
@@ -172,18 +175,6 @@ def build_description(spot: dict) -> str:
 
     feat_text = "・".join(features) + "。" if features else ""
 
-    # remarks先頭文の最初の1〜2文だけ抜粋
-    remarks = (spot.get("remarks") or "").strip()
-    remarks_excerpt = ""
-    if remarks:
-        sentences = [s.strip() for s in remarks.split("。") if s.strip()]
-        excerpt_buf = ""
-        for s in sentences:
-            if len(excerpt_buf) + len(s) + 1 > 60:
-                break
-            excerpt_buf += s + "。"
-        remarks_excerpt = excerpt_buf
-
     # 先頭文だけを分ける。三項演算子を連結の途中に置くと後続の文字列を巻き込むため変数化する。
     if spot.get("dogArea") == "outdoor-only":
         lead = f"{spot['name']}は{pref_short}の犬連れスポット（屋外エリアのみ同伴可）。"
@@ -193,11 +184,28 @@ def build_description(spot: dict) -> str:
         limits = "・".join(limit_labels(spot))
         lead = f"{spot['name']}は{pref_short}の犬連れOKスポット{f'（{limits}）' if limits else ''}。"
 
-    return (
-        f"{lead}"
-        f"{feat_text}{remarks_excerpt}"
-        f"アクセス・地図・周辺情報を掲載。"
-    )[:155]
+    # 備考を先頭から、全体が DESC_MAX 字になるまで文ごとに足す（2026-12-26。以前は60字までで、中身の薄い説明になっていた）。
+    # 次の文が入りきらず説明がまだ短い時は、読点で切って「…」を付ける
+    head = lead + feat_text
+    room = DESC_MAX - len(head)
+    excerpt = ""
+    for s in [x.strip() for x in (spot.get("remarks") or "").split("。") if x.strip()]:
+        left = room - len(excerpt)
+        if len(s) + 1 > left:
+            if left > 30:
+                part = s[:left - 1]
+                if part.count("（") > part.count("）"):   # 括弧の途中では切らない
+                    part = part[:part.rfind("（")] + "、"
+                at = part.rfind("、")
+                if at >= 12:
+                    excerpt += part[:at] + "…"
+                elif not excerpt:
+                    excerpt = part + "…"
+            break
+        excerpt += s + "。"
+    tail = "アクセス・地図・周辺情報を掲載。"
+    text = head + excerpt
+    return text + tail if len(text) + len(tail) <= DESC_MAX and not text.endswith("…") else text
 
 
 def _amenity(name: str, value: bool) -> dict:
@@ -228,7 +236,6 @@ def build_jsonld(spot: dict, url: str, image_url: str = "") -> str:
         "description": (spot.get("remarks") or "").split("。")[0] + "。" if spot.get("remarks") else "",
         "url": url,
         "address": address,
-        "petsAllowed": True,
     }
     if image_url:
         data["image"] = image_url
@@ -239,12 +246,9 @@ def build_jsonld(spot: dict, url: str, image_url: str = "") -> str:
             "longitude": spot["lng"],
         }
 
-    # 価格帯
-    admission = spot.get("admission") or {}
-    if admission.get("free"):
-        data["priceRange"] = "無料"
-    elif admission.get("fee"):
-        data["priceRange"] = admission["fee"]
+    # 入場無料は Place の正しい項目で書く。priceRange・petsAllowed は店や宿の型だけの項目なので使わない（2026-12-26）
+    if (spot.get("admission") or {}).get("free"):
+        data["isAccessibleForFree"] = True
 
     # 公式URL等は sameAs に
     if spot.get("officialUrl"):
@@ -500,7 +504,7 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
     """SEO的にbotがクロール時に読み取れる本文HTML（spot.jsが上書きするが、初期表示でも有意義）"""
     name = html.escape(spot["name"])
     address = html.escape(spot.get("address", ""))
-    visited = '<img src="../images/stamp-visited.png" alt="運営が実際に訪問済み" class="detail-visited-stamp">' if spot.get("visited") else ""
+    visited = '<img src="../images/stamp-visited.png" alt="運営者が訪問済み" class="detail-visited-stamp">' if spot.get("visited") else ""
 
     images = spot.get("images") or ([spot["imageUrl"]] if spot.get("imageUrl") else [])
     gallery_html = ""
@@ -589,16 +593,21 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
     if all(_ds.get(k) is False for k in ("small", "medium", "large")):
         # 犬が入れない施設。main() で生成を止めているのでここには来ないはずだが、来ても「小型犬のみ」とは出さない
         _warns.append("犬は入れません（全サイズ不可）")
-    elif _ds.get("medium") is False:
-        _warns.append("小型犬のみ入場可（中型犬・大型犬は不可）")
-    elif _ds.get("large") is False:
-        _warns.append("中型犬まで入場可（大型犬は不可）")
+    else:
+        if spot.get("dogArea") == "carry-only":
+            _warns.append(f"{carry_label(spot)}のみ（犬を地面に降ろせません）")
+        elif spot.get("dogArea") == "outdoor-only":
+            _warns.append("犬は屋外のみ（建物の中には入れません）")
+        if _ds.get("medium") is False:
+            _warns.append("小型犬のみ入場可（中型犬・大型犬は不可）")
+        elif _ds.get("large") is False:
+            _warns.append("中型犬まで入場可（大型犬は不可）")
     _max = _dr.get("maxSize") if _dr.get("available") else None
     if _max == "small":
         _warns.append("ドッグランは小型犬のみ（施設自体は全サイズ可）")
     elif _max == "medium":
         _warns.append("ドッグランは中型犬まで（大型犬は不可）")
-    warn = "".join(f'<div class="detail-warn">{w}</div>' for w in _warns)
+    warn = "".join(f'<div class="detail-warn">{html.escape(w)}</div>' for w in _warns)
 
     # 条件付きのブロックは、空のものを行ごと落としてから繋ぐ。
     # テンプレートに1行ずつ並べると、出番のないスポットに空行だけが残り、
@@ -675,7 +684,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
     title = build_title(spot)
     desc = build_description(spot)
     images = spot.get("images") or ([spot["imageUrl"]] if spot.get("imageUrl") else [])
-    og_image = f"{BASE_URL}/{images[0]}" if images else f"{BASE_URL}/images/ogp.png"
+    og_image = f"{BASE_URL}/{images[0]}" if images else f"{BASE_URL}/images/ogp-2026.jpg"
     jsonld_image = og_image if images else ""  # OGP fallback画像は構造化データには含めない
     jsonld = build_jsonld(spot, url, jsonld_image)
     body_content = build_body_content(spot, all_spots)
@@ -712,7 +721,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122609">
+  <link rel="stylesheet" href="../css/style.css?v=2026122610">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -730,8 +739,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
   <noscript><style>[data-wait] {{ display: none !important; }}</style></noscript>
   <script>function wskFail() {{ document.querySelectorAll("[data-wait]").forEach(function (e) {{ e.remove(); }}); }}</script>
-  <script src="../js/common.js?v=2026122609" onerror="wskFail()"></script>
-  <script src="../js/spot.js?v=2026122609" onerror="wskFail()"></script>
+  <script src="../js/common.js?v=2026122610" onerror="wskFail()"></script>
+  <script src="../js/spot.js?v=2026122610" onerror="wskFail()"></script>
 </body>
 </html>
 '''
@@ -815,7 +824,7 @@ def build_index_html(spots: list) -> str:
   <meta property="og:title" content="{title_e}">
   <meta property="og:description" content="{desc_e}">
   <meta property="og:url" content="{url}">
-  <meta property="og:image" content="{BASE_URL}/images/ogp.png">
+  <meta property="og:image" content="{BASE_URL}/images/ogp-2026.jpg">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@wansakansai">
@@ -827,7 +836,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122609">
+  <link rel="stylesheet" href="../css/style.css?v=2026122610">
 </head>
 <body>
 
@@ -843,7 +852,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026122609"></script>
+  <script src="../js/common.js?v=2026122610"></script>
   <script>
     renderHeader('spots');
     renderFooter();

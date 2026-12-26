@@ -48,7 +48,8 @@ def place(address):
 def visits(s):
     v = s.get("visit")
     items = v if isinstance(v, list) else ([v] if v else [])
-    return [x for x in items if isinstance(x, dict) and x.get("note")]
+    items = [x for x in items if isinstance(x, dict) and x.get("note")]
+    return sorted(items, key=lambda x: str(x.get("date") or ""), reverse=True)   # 新しい訪問から
 
 
 def month_label(date):
@@ -192,7 +193,7 @@ def build(spots):
   <meta property="og:title" content="{esc(title)}">
   <meta property="og:description" content="{esc(desc)}">
   <meta property="og:url" content="https://wansakansai.com/visited.html">
-  <meta property="og:image" content="https://wansakansai.com/images/ogp.png">
+  <meta property="og:image" content="https://wansakansai.com/images/ogp-2026.jpg">
   <meta property="og:locale" content="ja_JP">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@wansakansai">

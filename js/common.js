@@ -64,6 +64,8 @@ function dogSizeWarnings(spot) {
     out.push('犬は入れません（全サイズ不可）');
     return out;
   }
+  if (spot.dogArea === 'carry-only') out.push(`${dogAreaLabel(spot)}（犬を地面に降ろせません）`);
+  else if (spot.dogArea === 'outdoor-only') out.push('犬は屋外のみ（建物の中には入れません）');
   if (!dogSizeAllows(spot, 'medium')) out.push('小型犬のみ入場可（中型犬・大型犬は不可）');
   else if (!dogSizeAllows(spot, 'large')) out.push('中型犬まで入場可（大型犬は不可）');
   const dr = spot.dogRun || {};
@@ -71,6 +73,16 @@ function dogSizeWarnings(spot) {
   if (max === 'small') out.push('ドッグランは小型犬のみ（施設自体は全サイズ可）');
   else if (max === 'medium') out.push('ドッグランは中型犬まで（大型犬は不可）');
   return out;
+}
+
+// 犬が入れる範囲の札（dogArea）。carryLabel は施設が認める運び方（無ければ「抱っこ・カート」）。
+// generate_spot_pages.py の area_label と同じ文にする
+function dogAreaLabel(spot) {
+  if (spot.dogArea === 'carry-only') {
+    const label = typeof spot.carryLabel === 'string' && spot.carryLabel.trim() ? spot.carryLabel : '抱っこ・カート';
+    return label + 'のみ';
+  }
+  return spot.dogArea === 'outdoor-only' ? '犬は屋外のみ' : '';
 }
 
 function getBasePath() {
@@ -133,7 +145,7 @@ function renderHeader(activePage) {
       </a>
       <nav>
         <ul class="nav-menu" id="navMenu">
-          ${headerNav.map(n => `<li><a href="${resolveNavHref(n.href, base)}" class="${activePage === n.id ? 'active' : ''}">${n.label}</a></li>`).join('')}
+          ${headerNav.map(n => `<li><a href="${resolveNavHref(n.href, base)}" class="${activePage === n.id ? 'active' : ''}"${activePage === n.id ? ' aria-current="page"' : ''}>${n.label}</a></li>`).join('')}
         </ul>
       </nav>
       <button class="hamburger" aria-label="メニューを開く" aria-expanded="false" aria-controls="navMenu">${MENU_ICON_OPEN}</button>
@@ -241,8 +253,38 @@ function toggleFavorite(spotId) {
   } else {
     favs.add(spotId);
   }
-  localStorage.setItem('wansakan_favorites', JSON.stringify([...favs]));
+  try {
+    localStorage.setItem('wansakan_favorites', JSON.stringify([...favs]));
+  } catch (_) {
+    // 保存を止めている端末。押しても何も起きないと故障に見えるので、理由を出す（2026-12-26）
+    showNotice('このブラウザでは、お気に入りを保存できない設定になっています。');
+    return isFavorite(spotId);
+  }
   return favs.has(spotId);
+}
+
+// 画面の下に短い知らせを出す（数秒で消える）
+let noticeTimer = null;
+function showNotice(text) {
+  let el = document.getElementById('siteNotice');
+  if (!el) {
+    el = document.createElement('p');
+    el.id = 'siteNotice';
+    el.className = 'site-notice';
+    el.setAttribute('role', 'status');
+    document.body.appendChild(el);
+  }
+  el.hidden = false;
+  el.textContent = text;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => { el.hidden = true; }, 6000);
+}
+
+// 訪問メモを日付の新しい順に並べる（visit は {date, note} か、その配列）
+function sortedVisits(spot) {
+  return (Array.isArray(spot.visit) ? spot.visit : (spot.visit ? [spot.visit] : []))
+    .filter(v => v && v.note)
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
 
 function isFavorite(spotId) {
@@ -277,7 +319,6 @@ function spotsMatchingText(allSpots, text) {
 }
 
 function spotNameMatchesText(spot, text, allSpots) {
-  if (!allSpots) return [spot.name, ...(spot.aliases || [])].some(n => n && text.includes(n));
   return spotsMatchingText(allSpots, text).some(s => s.id === spot.id);
 }
 
@@ -321,6 +362,7 @@ function spotRowHTML(s, opts) {
   const dr = s.dogRun || {};
   const dogrun = dr.available ? (dr.separated ? 'あり（大小別）' : 'あり') : 'なし';
   const warns = [];
+  if (dogAreaLabel(s)) warns.push(dogAreaLabel(s));
   if (!dogSizeAllows(s, 'medium')) warns.push('小型犬のみ');
   else if (!dogSizeAllows(s, 'large')) warns.push('中型犬まで');
   if (dr.available && dr.maxSize === 'small') warns.push('ランは小型犬のみ');
@@ -333,13 +375,13 @@ function spotRowHTML(s, opts) {
   if (has('rain')) feats.push('雨でもOK');
   if (has('stay-ok')) feats.push('宿泊可');
   const more = warns.length || feats.length
-    ? `<p class="row-more">${warns.map(w => `<span class="row-warn">${w}</span>`).join('')}${feats.map(f => `<span class="row-feat">${f}</span>`).join('')}</p>` : '';
+    ? `<p class="row-more">${warns.map(w => `<span class="row-warn">${escapeHtml(w)}</span>`).join('')}${feats.map(f => `<span class="row-feat">${f}</span>`).join('')}</p>` : '';
   const dist = o.distance != null ? `<span class="row-dist">${formatDistance(o.distance)}</span>` : '';
   const fav = o.fav === false ? '' :
     `<button type="button" class="fav-btn${isFavorite(s.id) ? ' active' : ''}" data-id="${escapeHtml(s.id)}" aria-pressed="${isFavorite(s.id)}" aria-label="${escapeHtml(s.name)}をお気に入りに入れる">${HEART_ICON}</button>`;
   // 訪問メモの1文は、並べ替えるトップの一覧（app.js が memo: false を渡す）では出さない。
   // お気に入り・テーマ別（generate_theme_pages.py）・詳細ページには残す（2026-12-08・運営者「ソートするページでは不要ってだけ」）
-  const v = Array.isArray(s.visit) ? s.visit[0] : s.visit;
+  const v = sortedVisits(s)[0];
   const memo = o.memo !== false && v && v.note ? `<span class="row-memo">${escapeHtml(v.note)}</span>` : '';
   const visited = s.visited
     ? `<p class="row-visit${memo ? '' : ' no-memo'}"><img src="${base}images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">運営者が訪問${memo}</p>` : '';

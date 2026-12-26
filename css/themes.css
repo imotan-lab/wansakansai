@@ -47,7 +47,7 @@
 }
 .theme-intro li::before {
   content: "- ";
-  color: var(--color-primary);
+  color: var(--color-text-light);
 }
 .theme-group { margin-bottom: 28px; }
 .theme-group-title {
@@ -68,11 +68,18 @@
   line-height: 1.7;
 }
 .theme-back {
-  display: inline-block;
-  margin-top: 12px;
-  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin: 12px 0 0 -4px;
+  padding: 0 10px 0 2px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-primary);
   text-decoration: none;
 }
+.theme-back svg { flex: none; }
 .theme-back:hover { text-decoration: underline; }
 
 /* ===== テーマ一覧（hub）カード ===== */

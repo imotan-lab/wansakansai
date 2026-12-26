@@ -27,10 +27,14 @@
     return;
   }
 
-  const spots = await loadJSON('data/spots.json');
-  const favSpots = spots.filter(s => favIds.has(s.id));
-
-  countEl.innerHTML = `<b>${favSpots.length}</b>件`;
+  let spots;
+  try {
+    spots = await loadJSON('data/spots.json');
+  } catch (e) {
+    console.error(e);
+    container.innerHTML = '<div class="empty-state"><p>お気に入りを読み込めませんでした。登録は消えていません。電波の良い所で開き直すか、<a href="spots/index.html">全スポット一覧</a>をご覧ください。</p></div>';
+    return;
+  }
 
   function renderFavList() {
     const current = getFavorites();
@@ -62,7 +66,12 @@
     const favBtn = e.target.closest('.fav-btn');
     if (!favBtn) return;
     e.preventDefault();
+    const at = [...container.querySelectorAll('.fav-btn')].indexOf(favBtn);
     toggleFavorite(favBtn.dataset.id);
     renderFavList();
+    // 外した行は消えるので、次の行のハートへキーボードの位置を移す
+    const rest = container.querySelectorAll('.fav-btn');
+    const next = rest[Math.min(at, rest.length - 1)] || container.querySelector('a');
+    if (next) next.focus({ preventScroll: true });
   });
 })();

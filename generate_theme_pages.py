@@ -112,6 +112,14 @@ def _size_ok(s, size):
     return ds.get(size, True) is not False
 
 
+def area_label(s):
+    """犬が入れる範囲の札（dogArea）。js/common.js の dogAreaLabel・generate_spot_pages.py と同じ文"""
+    if s.get("dogArea") == "carry-only":
+        label = s.get("carryLabel")
+        return (label if isinstance(label, str) and label.strip() else "抱っこ・カート") + "のみ"
+    return "犬は屋外のみ" if s.get("dogArea") == "outdoor-only" else ""
+
+
 def card_html(s, paid_note=False):
     """一覧1件（2026-11 行き先帳）。js/common.js の spotRowHTML と同じ形。片方だけ直さないこと。
     テーマ別は静的ページなのでハートは出さず、備考の最初の一文を添える"""
@@ -123,6 +131,9 @@ def card_html(s, paid_note=False):
     admission = "無料" if (s.get("admission") or {}).get("free") else "有料"
     dogrun = ("あり（大小別）" if dr.get("separated") else "あり") if dr.get("available") else "なし"
     warns = []
+    area = area_label(s)
+    if area:
+        warns.append(area)
     if not _size_ok(s, "medium"):
         warns.append("小型犬のみ")
     elif not _size_ok(s, "large"):
@@ -139,15 +150,15 @@ def card_html(s, paid_note=False):
                                   ("rain", "雨でもOK"), ("stay-ok", "宿泊可")) if key in tags]
     more = ""
     if warns or feats:
-        more = ('\n          <p class="row-more">' + "".join('<span class="row-warn">{}</span>'.format(w) for w in warns)
+        more = ('\n          <p class="row-more">' + "".join('<span class="row-warn">{}</span>'.format(esc(w)) for w in warns)
                 + "".join('<span class="row-feat">{}</span>'.format(f) for f in feats) + "</p>")
     ex = excerpt(s.get("remarks"))
     ex_html = '\n          <p class="row-excerpt">{}</p>'.format(esc(ex)) if ex else ""
     visited = ""
     if s.get("visited"):
         v = s.get("visit")
-        v = v[0] if isinstance(v, list) and v else v
-        note = (v or {}).get("note", "") if isinstance(v, dict) else ""
+        vs = [x for x in (v if isinstance(v, list) else [v]) if isinstance(x, dict) and x.get("note")]
+        note = max(vs, key=lambda x: str(x.get("date") or ""))["note"] if vs else ""   # いちばん新しいメモ
         memo = '<span class="row-memo">{}</span>'.format(esc(note)) if note else ""
         visited = ('\n          <p class="row-visit"><img src="../images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">'
                    "運営者が訪問{}</p>".format(memo))

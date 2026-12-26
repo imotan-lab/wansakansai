@@ -31,7 +31,7 @@
 - sitemap.xmlのベースURLはwansakansai.com（generate_sitemap.pyのBASE_URL）
 - **sitemap.xml の更新日（lastmod）は「中身が実際に変わった日」**（2026-11-11。?v= を除いたHTMLの指紋で比べる）。指紋の控えは `C:/Users/imao_/Documents/wansakansai/sitemap_lastmod.json`（**リポジトリの中に置かない**＝自動タスクが途絶の印と取り違える）。**下書き用の別フォルダ（git worktree）では `generate_sitemap.py` を流さない**（控えを共有していて本体の日付が狂う）。本体へ取り込んでから流す
 - **★Search Console の登録リクエストを毎日10件★**（2026-11-11・運営者決定）。台帳 `C:/Users/imao_/Documents/wansakansai/index_request_queue.json` を `scripts/index_request_queue.py` で読み書きし、spot-update-am の STEP 10.5 が先頭から頼む（画面操作 `docs/search_console_request.js` の使い方は SKILL.md）。**Indexing API は使わない**（求人・ライブ配信専用で規約違反）。台帳が空になったら Search Console の一覧から `--seed` で補充する
-- OGPタグは各HTMLの `<head>` に静的記述で統一（画像: images/ogp.png）。**JSでの動的注入は禁止**。OGPを追加・変更する時は静的HTMLに直接書く（spots/はgenerate_spot_pages.pyが埋め込む）
+- OGPタグは各HTMLの `<head>` に静的記述で統一（画像: images/ogp-2026.jpg）。**JSでの動的注入は禁止**。OGPを追加・変更する時は静的HTMLに直接書く（spots/はgenerate_spot_pages.pyが埋め込む）
 - **トップページのタイトルと説明文**: タイトル「関西で犬とお出かけ｜260か所以上から探せる｜わんさかんさい」。**件数は「260か所以上」と下限で書く**。**スポットが書いてある数を下回ると `generate_spot_pages.py` が★で警告する**ので、その時は index.html の title・description・og・構造化データを直す。280を超えたら数字を上げてよい。「穴場」「おすすめ」「実際に訪問」は入れない（根拠が無い）。経緯はCLAUDE_history.md
 - canonical URL: 全ページに設定済み（spot.htmlはJSで動的更新）
 - JSON-LD構造化データ: index.htmlにWebSite、spot.jsでPlace（スポットごとに動的生成）

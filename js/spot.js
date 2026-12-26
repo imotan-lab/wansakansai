@@ -27,9 +27,7 @@ function jaDate(iso) {
 // 運営者の訪問メモ（2026-10-10）。visit は {date, note} か、その配列（新しい訪問を先に表示）。
 // generate_spot_pages.py の build_visit_html と同じ形にすること
 function visitMemoHtml(spot) {
-  const list = (Array.isArray(spot.visit) ? spot.visit : (spot.visit ? [spot.visit] : []))
-    .filter(v => v && v.note)
-    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  const list = sortedVisits(spot);
   if (!list.length) return '';
   return `
     <div class="detail-visit">
@@ -57,10 +55,8 @@ function lastCheckedHtml(spot) {
   renderFooter();
 
   const container = document.getElementById('spotDetail');
-  // SPOT_ID取得: 静的HTML(spots/{id}.html)では window.WANSAKA_SPOT_ID、
-  // 旧URL(spot.html?id=xxx)では URLパラメータ
-  const params = new URLSearchParams(window.location.search);
-  const spotId = window.WANSAKA_SPOT_ID || params.get('id');
+  // spots/{id}.html が window.WANSAKA_SPOT_ID を書いている（旧 spot.html?id=xxx は転送だけで、この js を読まない）
+  const spotId = window.WANSAKA_SPOT_ID;
 
   if (!spotId) {
     container.innerHTML = '<div class="empty-state"><p>スポットが指定されていません</p></div>';
@@ -79,9 +75,9 @@ function lastCheckedHtml(spot) {
 
   try {
     const [spots, dangerData] = await Promise.all([
-      loadJSON('../data/spots.json').catch(() => loadJSON('data/spots.json')),
+      loadJSON('../data/spots.json'),
       // 危険情報は補助の欄。取れない時は空にして先へ進む
-      loadJSON('../data/dangers.json').catch(() => loadJSON('data/dangers.json')).catch(() => [])
+      loadJSON('../data/dangers.json').catch(() => [])
     ]);
     const dangers = Array.isArray(dangerData) ? dangerData : [];
     const spot = spots.find(s => s.id === spotId);
@@ -99,7 +95,7 @@ function lastCheckedHtml(spot) {
     const spotLinkBase = imgBase + 'spots/';
 
     // Build info
-    const visitedStamp = spot.visited ? `<img src="${imgBase}images/stamp-visited.png" alt="運営が実際に訪問済み" class="detail-visited-stamp">` : '';
+    const visitedStamp = spot.visited ? `<img src="${imgBase}images/stamp-visited.png" alt="運営者が訪問済み" class="detail-visited-stamp">` : '';
 
     let parkingText = 'なし';
     if (spot.parking.available) {
@@ -203,7 +199,7 @@ function lastCheckedHtml(spot) {
       galleryHtml = `
         <div class="spot-gallery">
           <div class="spot-gallery-main">
-            <img src="${images[0]}" alt="${escapeHtml(capOf(0) || spot.name)}" class="spot-gallery-img" id="galleryMainImg" width="1200" height="900">
+            <img src="${escapeHtml(images[0])}" alt="${escapeHtml(capOf(0) || spot.name)}" class="spot-gallery-img" id="galleryMainImg" width="1200" height="900">
             ${images.length > 1 ? `
               <button class="gallery-nav gallery-prev" id="galleryPrev" aria-label="前の写真"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button class="gallery-nav gallery-next" id="galleryNext" aria-label="次の写真"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -212,7 +208,7 @@ function lastCheckedHtml(spot) {
           ${captions.length ? `<p class="spot-gallery-caption" id="galleryCaption">${escapeHtml(capOf(0))}</p>` : ''}
           ${images.length > 1 ? `
             <div class="spot-gallery-thumbs">
-              ${images.map((img, i) => `<img src="${thumbOf(img)}" onerror="this.onerror=null;this.src=this.src.replace('/thumb/','/')" alt="" width="72" height="54" class="spot-gallery-thumb${i === 0 ? ' active' : ''}" data-index="${i}">`).join('')}
+              ${images.map((img, i) => `<button type="button" class="spot-gallery-pick" data-index="${i}" aria-label="${i + 1}枚目の写真を見る"${i === 0 ? ' aria-current="true"' : ''}><img src="${escapeHtml(thumbOf(img))}" onerror="this.onerror=null;this.src=this.src.replace('/thumb/','/')" alt="" width="72" height="54" class="spot-gallery-thumb${i === 0 ? ' active' : ''}"></button>`).join('')}
             </div>
           ` : ''}
         </div>
@@ -228,7 +224,7 @@ function lastCheckedHtml(spot) {
           <h1 class="spot-detail-title">${escapeHtml(spot.name)}</h1>
         </div>
         <p class="spot-detail-address">${escapeHtml(spot.address)}</p>
-        <button class="detail-fav-btn${isFav ? ' active' : ''}" id="detailFavBtn">
+        <button type="button" class="detail-fav-btn${isFav ? ' active' : ''}" id="detailFavBtn" aria-pressed="${isFav}">
           ${HEART_ICON}<span>${isFav ? 'お気に入り済み' : 'お気に入りに追加'}</span>
         </button>
 
@@ -281,7 +277,7 @@ function lastCheckedHtml(spot) {
           </div>
         ` : ''}
 
-        ${dogSizeWarnings(spot).map(w => `<div class="detail-warn">${w}</div>`).join('')}
+        ${dogSizeWarnings(spot).map(w => `<div class="detail-warn">${escapeHtml(w)}</div>`).join('')}
 
         ${spot.remarks ? `
           <div class="detail-remarks">
@@ -328,7 +324,7 @@ function lastCheckedHtml(spot) {
                   <span class="danger-card-type">${escapeHtml(d.type)}</span>
                   <span class="detail-danger-date">${escapeHtml(d.date)}</span>
                   <p>${escapeHtml(d.summary || d.description)}</p>
-                  ${d.summary ? `<details class="danger-detail"><summary>詳しく見る</summary>${paragraphize(d.description)}</details>` : ''}
+                  ${d.summary ? `<details class="danger-detail"><summary><span class="when-closed">詳しく見る</span><span class="when-open">閉じる</span></summary>${paragraphize(d.description)}</details>` : ''}
                 </div>
               `).join('')}
             </div>
@@ -342,6 +338,8 @@ function lastCheckedHtml(spot) {
       let currentIndex = 0;
       const mainImg = document.getElementById('galleryMainImg');
       const thumbs = container.querySelectorAll('.spot-gallery-thumb');
+      const picks = container.querySelectorAll('.spot-gallery-pick');
+      const strip = container.querySelector('.spot-gallery-thumbs');
       const prevBtn = document.getElementById('galleryPrev');
       const nextBtn = document.getElementById('galleryNext');
 
@@ -352,11 +350,17 @@ function lastCheckedHtml(spot) {
         mainImg.alt = capOf(index) || spot.name;
         if (capEl) capEl.textContent = capOf(index);
         thumbs.forEach((t, i) => t.classList.toggle('active', i === index));
+        picks.forEach((p, i) => { if (i === index) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current'); });
+        // 選んだ写真が列の外にある時は、列だけを横に送る（ページは動かさない）
+        const p = picks[index];
+        const left = p.offsetLeft - strip.offsetLeft;
+        if (left < strip.scrollLeft) strip.scrollLeft = left;
+        else if (left + p.offsetWidth > strip.scrollLeft + strip.clientWidth) strip.scrollLeft = left + p.offsetWidth - strip.clientWidth;
       }
 
       prevBtn.addEventListener('click', () => showImage((currentIndex - 1 + images.length) % images.length));
       nextBtn.addEventListener('click', () => showImage((currentIndex + 1) % images.length));
-      thumbs.forEach(t => t.addEventListener('click', () => showImage(Number(t.dataset.index))));
+      picks.forEach(p => p.addEventListener('click', () => showImage(Number(p.dataset.index))));
 
       // スワイプでも写真を切り替える（2026-11-25・運営者の依頼）。
       // 指1本で横に40px以上、かつ縦の動きより十分大きく動いた時だけ切り替える。
@@ -403,6 +407,7 @@ function lastCheckedHtml(spot) {
       const isNow = toggleFavorite(spot.id);
       favBtn.innerHTML = `${HEART_ICON}<span>${isNow ? 'お気に入り済み' : 'お気に入りに追加'}</span>`;
       favBtn.classList.toggle('active', isNow);
+      favBtn.setAttribute('aria-pressed', isNow);
     });
 
     // Nearby spots
@@ -441,22 +446,16 @@ function lastCheckedHtml(spot) {
     }
 
     // 楽天 + じゃらん アフィリエイト（ペット可宿）
-    // 2026-09-10: 配置を最下部から「備考の直後」へ移し、リンク先を3段にした。
+    // 2026-09-10: 配置を最下部から「備考の直後」へ移し、出す物を3段にした。
     //   ①rakutenHotelId … その宿泊施設そのもの（楽天の施設ページへ直リンク）
     //   ②stayKeyword    … 近隣の地名で「ペットと泊まれる宿」を検索（白浜・長浜・琵琶湖など）
-    //   ③県別           … 従来どおり県別ペット可ランキング（地名が無いスポット）
+    //   ③どちらも無い   … 宿ではなく「持っていくもの」の物販枠（下の goodsMode）
     // 変えた理由: GA4で affiliate_click が7日で2件（PVの0.27%）。最下部に県別リンクでは
     // 「このスポットに行く人」の関心と繋がらず、押す理由が無かった。
     (() => {
       // スポットの都道府県を判定（app.jsのgetPrefectureと同一ロジック）
       const prefMatch = (spot.address || '').match(/^(北海道|東京都|京都府|大阪府|.+?県)/);
       const prefName = prefMatch ? prefMatch[1] : '';
-      // 都道府県 → 楽天トラベルのローマ字エリア（県別ペット可宿ランキングへディープリンク）
-      const PREF_ROMAJI = {
-        '大阪府': 'osaka', '和歌山県': 'wakayama', '滋賀県': 'shiga',
-        '奈良県': 'nara', '兵庫県': 'hyogo', '京都府': 'kyoto',
-      };
-      const romaji = PREF_ROMAJI[prefName];
       // 楽天トラベルのキーワード検索は f_query が Shift_JIS（UTF-8で渡すと文字化けして0件になる）。
       // JSにエンコーダが無いので、採用した地名だけ表で持つ。
       // ★0件になる地名は入れないこと。採用前に必ず件数を確かめる（2026-09-10時点:
@@ -473,7 +472,7 @@ function lastCheckedHtml(spot) {
         ? spot.jalanYadId : '';
       const kw = (spot.stayKeyword && STAY_KW_SJIS[spot.stayKeyword]) ? spot.stayKeyword : '';
 
-      let travelUrl, headingText, rakutenLabel, affKind;
+      let travelUrl = '', headingText = '', rakutenLabel = '', affKind = '';
       if (hotelId) {
         travelUrl = `https://travel.rakuten.co.jp/HOTEL/${hotelId}/${hotelId}.html`;
         // じゃらんにも施設ページがあれば2社並べるので、見出しから社名を外す
@@ -485,14 +484,6 @@ function lastCheckedHtml(spot) {
         headingText = `${kw}で愛犬と泊まれる宿を探す`;
         rakutenLabel = '楽天トラベルで探す';
         affKind = 'rakuten-kw';
-      } else {
-        // 県が判定できれば県別ページ、未対応なら全国ペット可トップにフォールバック
-        travelUrl = romaji
-          ? `https://travel.rakuten.co.jp/share/batch/rrg_pg/pgenerator/hotel/id235/${romaji}/index.html`
-          : 'https://travel.rakuten.co.jp/pet/';
-        headingText = prefName ? `${prefName}で愛犬と泊まれる宿を探す` : '愛犬と泊まれる宿を探す';
-        rakutenLabel = '楽天トラベルで探す';
-        affKind = 'rakuten';
       }
       // 楽天アフィリの「どこでもリンク」形式（既存IDを流用、link_typeはtextのまま＝規約上安全）
       const RAKUTEN_AFFILIATE_ID = '535b3809.5ed3e82b.535b380a.3e77d4ae';
@@ -512,9 +503,9 @@ function lastCheckedHtml(spot) {
       const affEl = document.createElement('div');
       // affiliate-inline = 本文の途中に置く時の枠付きスタイル（ブログ記事と共通）
       affEl.className = 'affiliate-stay affiliate-inline';
-      // 「泊まる」文脈が薄いスポット（宿の施設IDも近隣地名も無く、県別の宿リンクしか出せない）では、
+      // 「泊まる」文脈が薄いスポット（宿の施設IDも近隣地名も無い）では、
       // 宿リンクの代わりに「持っていくもの」の物販枠を出す（2026-09-10）。
-      // 県別の宿リンクはGA4実測でほぼ押されておらず（7日で2件・PVの0.27%）、
+      // 以前の県別の宿リンクはGA4実測でほぼ押されておらず（7日で2件・PVの0.27%）、
       // 日帰りの公園を見ている人には、出かける前に要る物の方が文脈が合う。
       const goodsMode = !hotelId && !kw;
       if (goodsMode) {
@@ -561,7 +552,7 @@ function lastCheckedHtml(spot) {
           <span class="affiliate-stay-text">犬とのお出かけに持っていくもの</span>
         </div>
         <ul class="affiliate-goods-list">
-          ${items.map(g => `<li><a href="${goodsLink(itemUrl(g))}" target="_blank" rel="sponsored noopener" class="affiliate-btn affiliate-goods-link" data-aff="${g.kind}" data-aff-pref="${prefName || 'unknown'}" data-aff-page="spot:${spot.id}">${escapeHtml(g.name)}<span class="affiliate-goods-note">${escapeHtml(g.note)}</span></a></li>`).join('')}
+          ${items.map(g => `<li><a href="${goodsLink(itemUrl(g))}" target="_blank" rel="sponsored noopener" class="affiliate-btn affiliate-goods-link" data-aff="${g.kind}" data-aff-pref="${escapeHtml(prefName || 'unknown')}" data-aff-page="spot:${escapeHtml(spot.id)}">${escapeHtml(g.name)}<span class="affiliate-goods-note">${escapeHtml(g.note)}</span></a></li>`).join('')}
         </ul>
         <p class="affiliate-goods-foot">楽天市場の${picked.length ? '商品ページ・検索結果' : '商品ページ'}が開きます</p>
       `;
@@ -572,8 +563,8 @@ function lastCheckedHtml(spot) {
           <span class="affiliate-stay-text">${headingText}</span>
         </div>
         <div class="affiliate-btns${showJalan ? '' : ' affiliate-btns-single'}">
-          <a href="${rakutenLink}" target="_blank" rel="sponsored noopener" class="affiliate-btn affiliate-btn-rakuten" data-aff="${affKind}" data-aff-pref="${prefName || 'unknown'}" data-aff-page="spot:${spot.id}">${rakutenLabel}</a>
-          ${showJalan ? `<a href="${jalanLink}" target="_blank" rel="sponsored nofollow noopener" class="affiliate-btn affiliate-btn-jalan" data-aff="${jalanKind}" data-aff-pref="${prefName || 'unknown'}" data-aff-page="spot:${spot.id}">${jalanLabel}</a>` : ''}
+          <a href="${rakutenLink}" target="_blank" rel="sponsored noopener" class="affiliate-btn affiliate-btn-rakuten" data-aff="${affKind}" data-aff-pref="${escapeHtml(prefName || 'unknown')}" data-aff-page="spot:${escapeHtml(spot.id)}">${rakutenLabel}</a>
+          ${showJalan ? `<a href="${jalanLink}" target="_blank" rel="sponsored nofollow noopener" class="affiliate-btn affiliate-btn-jalan" data-aff="${jalanKind}" data-aff-pref="${escapeHtml(prefName || 'unknown')}" data-aff-page="spot:${escapeHtml(spot.id)}">${jalanLabel}</a>` : ''}
         </div>
         ${showJalan ? `<img border="0" width="1" height="1" src="${jalanTracker}" alt="" style="display:none;">` : ''}
       `;

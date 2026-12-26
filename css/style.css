@@ -16,14 +16,14 @@
   --color-text: #2B2621;           /* 墨 */
   --color-text-light: #5E564C;     /* 補足（紙の上で 6.6:1） */
   --color-border: #DDD3C3;         /* 区切り線 */
-  --color-border-strong: #B5A994;  /* 押せる物の枠 */
+  --color-border-strong: #91846D;  /* 押せる物の枠・ハートの線（紙の上で 3.4:1） */
   --color-act-soft: #E3ECE4;
   --color-danger: #A03A24;
   --color-visited: #9B4D32;        /* 判子の朱 */
   --shadow-card: none;
   --shadow-hover: none;
   --radius: 4px;
-  --radius-sm: 3px;
+  --radius-sm: 4px;
   --max-width: 960px;
 }
 
@@ -384,7 +384,7 @@ img {
   letter-spacing: 0.5px;
   border: 1px solid var(--color-border);
   padding: 1px 5px;
-  border-radius: 3px;
+  border-radius: var(--radius);
 }
 .affiliate-stay-text {
   color: var(--color-text);
@@ -400,19 +400,16 @@ img {
   align-items: center;
   justify-content: center;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
   text-decoration: none !important;
   color: #fff !important;
-  transition: opacity 0.15s ease, transform 0.05s ease;
+  transition: opacity 0.15s ease;
 }
 .affiliate-btn:hover {
   opacity: 0.88;
-}
-.affiliate-btn:active {
-  transform: translateY(1px);
 }
 .affiliate-btn-rakuten {
   background: #bf0000;
@@ -539,7 +536,7 @@ img {
   flex-direction: column;
   background: var(--color-bg-card);
   border-top: 1px solid var(--color-border-strong);
-  border-radius: 8px 8px 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: 0 -10px 30px rgba(43, 38, 33, 0.18);
   /* 下からすっと出る（出どころを示す動き。飾りの動きではない・2026-11-11 運営者「早すぎる」で0.5秒）。
      js が is-off（画面の下に隠れた位置）を付け外しする。transition なので、出る途中で閉じても
@@ -1029,7 +1026,7 @@ body.sheet-open {
   border: none;
   width: 36px;
   height: 36px;
-  border-radius: 50%;
+  border-radius: var(--radius);
   font-size: 1.1rem;
   cursor: pointer;
   display: flex;
@@ -1074,9 +1071,15 @@ body.sheet-open {
   transition: opacity 0.2s, border-color 0.2s;
 }
 
-/* js が動く前は、小さい写真を押すと元の写真が開く（リンク） */
-.spot-gallery-thumbs > a {
+/* js が動く前は、小さい写真を押すと元の写真が開く（リンク）。動いた後はボタン */
+.spot-gallery-thumbs > a,
+.spot-gallery-pick {
   display: flex;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .spot-gallery-thumb:hover {
@@ -1130,14 +1133,14 @@ body.sheet-open {
   gap: 6px;
   margin-bottom: 20px;
   padding: 7px 18px;
-  border: 2px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: none;
-  font-size: 0.85rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
   font-family: inherit;
-  color: var(--color-text-light);
+  color: var(--color-text);
   cursor: pointer;
-  transition: all 0.2s;
 }
 
 .detail-fav-btn:hover {
@@ -1241,7 +1244,6 @@ body.sheet-open {
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   margin-bottom: 8px;
-  transition: all 0.2s;
   color: inherit;
 }
 
@@ -1252,8 +1254,6 @@ body.sheet-open {
 .nearby-spot-card:hover {
   border-color: var(--color-primary);
   color: inherit;
-  box-shadow: var(--shadow-card);
-  border: 1px solid var(--color-border);
 }
 
 .nearby-spot-name {
@@ -1313,8 +1313,10 @@ body.sheet-open {
 }
 
 .spot-map-link {
-  display: inline-block;
-  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
   color: var(--color-primary);
@@ -1440,23 +1442,6 @@ body.sheet-open {
   text-decoration: underline;
 }
 
-/* ===== Rating (Stars / Bars) ===== */
-.rating {
-  display: inline-flex;
-  gap: 2px;
-}
-
-.rating-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--color-border);
-}
-
-.rating-dot.filled {
-  background: var(--color-primary);
-}
-
 /* ===== Share Buttons ===== */
 .share-buttons {
   display: flex;
@@ -1477,8 +1462,9 @@ body.sheet-open {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 6px 14px;
-  font-size: 0.78rem;
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 0.8125rem;
   font-weight: 600;
   border-radius: var(--radius);
   color: #fff;
@@ -1572,7 +1558,7 @@ body.sheet-open {
 
 .page-desc-note {
   font-size: 0.8rem;
-  color: var(--color-primary);
+  color: var(--color-text-light);
   font-weight: 500;
 }
 
@@ -1628,8 +1614,10 @@ body.sheet-open {
 }
 
 .danger-spot-link {
-  display: inline-block;
-  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.8125rem;
   font-weight: 600;
   padding: 4px 12px;
   border-radius: var(--radius);
@@ -1707,11 +1695,32 @@ body.sheet-open {
 
 .season-notes-more > summary {
   min-height: 44px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius);
   color: var(--color-primary);
   cursor: pointer;
   font-weight: 500;
+  list-style: none;
+}
+
+.season-notes-more > summary::-webkit-details-marker { display: none; }
+
+/* 開く向きの印（線の山形。開くと上を向く） */
+.season-notes-more > summary::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.season-notes-more[open] > summary::after {
+  transform: translateY(2px) rotate(-135deg);
 }
 
 /* ===== Static Pages ===== */
@@ -1801,6 +1810,7 @@ body.sheet-open {
 .footer-social .social-x {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   gap: 6px;
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.78rem;
@@ -1820,14 +1830,6 @@ body.sheet-open {
   margin: 0 0 8px;
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.55);
-}
-
-/* ===== Ad Placeholder ===== */
-.ad-slot {
-  display: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 /* ===== Empty State ===== */
@@ -2005,14 +2007,18 @@ body.sheet-open {
 
 .all-spots-list li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 8px;
-  padding: 7px 0;
   border-bottom: 1px solid var(--color-border);
-  min-height: 44px;
 }
 
+/* 名前だけでなく、行の左から市町村の手前までを押せるようにする */
 .all-spots-list a {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 7px 0;
   color: var(--color-text);
   font-size: 0.92rem;
   line-height: 1.5;
@@ -2063,11 +2069,13 @@ body.sheet-open {
 }
 
 .danger-detail > summary {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   cursor: pointer;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--color-primary);
-  padding: 4px 10px;
+  padding: 0 14px;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-sm);
   list-style: none;
@@ -2082,7 +2090,8 @@ body.sheet-open {
 
 .danger-detail[open] > summary { margin-bottom: 8px; }
 
-.danger-detail[open] > summary::after { content: 'を閉じる'; }
+.danger-detail:not([open]) .when-open,
+.danger-detail[open] .when-closed { display: none; }
 
 .danger-detail .danger-card-desc {
   font-size: 0.9rem;
@@ -2170,4 +2179,20 @@ body.sheet-open {
 /* ヘッダーは js が入れるので、入るまで同じ高さ（56px＋下線1px）を空けておく */
 body:not(:has(> .site-header)) {
   padding-top: 57px;
+}
+
+/* 画面の下に出す短い知らせ（お気に入りを保存できない時など） */
+.site-notice {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 400;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: #fff;
+  font-size: 0.9375rem;
 }

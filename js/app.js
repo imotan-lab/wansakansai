@@ -140,7 +140,7 @@
   spots.forEach(s => { const p = getPrefecture(s.address); prefCounts[p] = (prefCounts[p] || 0) + 1; });
   function prefButtonsHTML() {
     return prefList.filter(p => prefCounts[p]).map(p =>
-      `<button type="button" class="filter-btn pref-btn" data-pref="${p}" aria-pressed="${activePrefs.has(p)}">${p.replace(/[府県]$/, '')}<span class="pref-n">${prefCounts[p]}</span></button>`
+      `<button type="button" class="filter-btn pref-btn" data-pref="${escapeHtml(p)}" aria-pressed="${activePrefs.has(p)}">${escapeHtml(p.replace(/[府県]$/, ''))}<span class="pref-n">${prefCounts[p]}</span></button>`
     ).join('');
   }
   function togglePref(p) {
@@ -165,6 +165,8 @@
     searchClear.hidden = true;
     document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
     renderSpots();
+    // 押したボタンは消えるので、キーボードの位置を件数の見出しへ移す（ページの先頭へ戻されないように）
+    if (document.activeElement === document.body) $('listHead').focus({ preventScroll: true });
   }
 
   // ===== 絞り込みの画面（下から出る） =====
@@ -303,7 +305,7 @@
     // 選んでいる条件
     const chosen = [
       ...(activeSearch ? ['「' + escapeHtml(activeSearch) + '」'] : []),
-      ...[...activePrefs].map(p => p.replace(/[府県]$/, '')),
+      ...[...activePrefs].map(p => escapeHtml(p.replace(/[府県]$/, ''))),
       ...FILTERS.filter(f => activeFilters.has(f.id)).map(f => f.label),
     ];
     const n = activeFilters.size + activePrefs.size;
