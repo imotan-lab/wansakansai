@@ -123,7 +123,9 @@ def main():
     if a.ga4 and os.path.exists(a.ga4):
         g = json.load(io.open(a.ga4, encoding="utf-8"))
         want = f"{mon.month}月{mon.day}日～{sun.year}年{sun.month}月{sun.day}日"
-        bad = [k for k in ("users", "channels", "sources", "events") if str((g.get(k) or {}).get("period", "")) != want]
+        # 年をまたぐ週は、開始日にも年が付くことがある（2026-12-28〜の週に備えて両方を受ける）
+        wants = {want, f"{mon.year}年{want}"}
+        bad = [k for k in ("users", "channels", "sources", "events") if str((g.get(k) or {}).get("period", "")) not in wants]
         if bad:
             ga4_note = f"GA4の期間が今週（{want}）と違う表がある（{', '.join(bad)}）ので使わない"
         else:

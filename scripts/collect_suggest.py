@@ -2,7 +2,7 @@
 
 使い方:
   python scripts/collect_suggest.py            # 収集して JSON と要約を書く
-  python scripts/collect_suggest.py --summary  # 収集済み JSON から要約だけ作り直す
+  python scripts/collect_suggest.py --summary 2026-09-12  # その日に集めた JSON から要約だけ作り直す（日付を省くと今日）
 
 出力:
   C:/Users/imao_/Documents/wansakansai/research/suggest_YYYY-MM-DD.json  … 生データ（seed → 候補）
@@ -17,7 +17,8 @@ from collections import Counter, defaultdict
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = r"C:/Users/imao_/Documents/wansakansai/research"
-TODAY = datetime.date.today().isoformat()
+_dates = [a for a in sys.argv[1:] if re.fullmatch(r"\d{4}-\d{2}-\d{2}", a)]
+TODAY = _dates[0] if "--summary" in sys.argv and _dates else datetime.date.today().isoformat()
 RAW = os.path.join(OUT_DIR, f"suggest_{TODAY}.json")
 SUMMARY = os.path.join(OUT_DIR, f"suggest_{TODAY}.txt")
 

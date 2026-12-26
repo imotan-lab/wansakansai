@@ -12,7 +12,7 @@
 使い方:
   python scripts/find_hearsay.py --ids aragijima,oishi-kogen   … 指定したスポットだけ
   python scripts/find_hearsay.py --all                          … 全件（件数の把握用）
-終了コード: 0=見つからない / 1=見つかった
+終了コード: 0=見つからない / 1=見つかった / 2=spots.json に無いIDを指定した
 語の一覧は目安。拾っても直さなくてよい文もある（例:「公式Instagramで最新情報を確認のこと」のような案内）。
 """
 import argparse
@@ -38,6 +38,11 @@ def main() -> int:
     a = ap.parse_args()
     spots = json.loads(SPOTS.read_text(encoding="utf-8"))
     want = None if a.all else {x.strip() for x in a.ids.split(",") if x.strip()}
+    if want is not None:
+        missing = sorted(want - {e["id"] for e in spots})
+        if missing or not want:
+            print("spots.json に無いID:", ", ".join(missing) or "（IDの指定が空）")
+            return 2
     found_spots = 0
     found_sents = 0
     for e in spots:

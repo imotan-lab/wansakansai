@@ -34,6 +34,7 @@ from x_auto_helpers import (  # noqa: E402
     detect_prefecture,
     is_tag_in_season,
     load_history,
+    days_since_last_post,
     save_history,
     record_post,
     apply_random_jitter,
@@ -100,15 +101,7 @@ def select_feature_spots(spots: list, tag: str, history: dict, today: date,
     # visited優先、次に未投稿/古い投稿
     def sort_key(s):
         visited_bonus = 10 if s.get("visited") else 0
-        posts = history.get("posts", [])
-        last_days = None
-        for p in posts:
-            if p.get("spot_id") == s["id"]:
-                d = p.get("date", "")
-                if d:
-                    from datetime import datetime
-                    last_days = (today - datetime.fromisoformat(d).date()).days
-                    break
+        last_days = days_since_last_post(history, s["id"])   # いちばん新しい投稿の日で見る
         recency_penalty = 0 if last_days is None or last_days > 30 else -5
         # ランダム性も少し入れる
         rand = random.random()
@@ -117,7 +110,8 @@ def select_feature_spots(spots: list, tag: str, history: dict, today: date,
     return matching[:max_count]
 
 
-def build_feature_text(tag: str, selected: list) -> str:
+def build_feature_text(tag: str, selected: list) -> tuple:
+    """投稿文と、実際に本文に入ったスポットの一覧を返す（字数で削った分は一覧にも入れない）"""
     conf = TAG_LABELS[tag]
     headline = random.choice(conf["headline_patterns"])
 
@@ -150,7 +144,7 @@ def build_feature_text(tag: str, selected: list) -> str:
         lines.append(hashtags)
         text = "\n".join(lines)
 
-    return text
+    return text, selected
 
 
 def main():
@@ -191,7 +185,7 @@ def main():
     for s in selected:
         print(f"    ・{s['name']}")
 
-    text = build_feature_text(tag, selected)
+    text, selected = build_feature_text(tag, selected)
     print(f"\n--- 投稿文 ({count_x_weight(text)} weight) ---\n{text}\n---")
 
     result_data = {
@@ -223,6 +217,7 @@ def main():
     result_data["posts"][0]["message"] = post_msg
 
     if post_ok:
+        history = load_history()   # 待っている間に別の投稿が書いた履歴を消さないよう、読み直してから足す
         for s in selected:
             record_post(history, s["id"], f"seasonal_{tag}", text[:100])
         save_history(history)

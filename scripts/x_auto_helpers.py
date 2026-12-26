@@ -20,6 +20,11 @@ from urllib.error import URLError
 sys.path.insert(0, "C:/Users/imao_/.claude")
 from x_poster import count_x_weight, MAX_TWEET_WEIGHT  # noqa: E402
 
+# 画面（ログ）に出せない字（絵文字など）があっても落ちず「?」で出す。投稿そのものの字は変わらない（2026-12-26）
+for _s in (sys.stdout, sys.stderr):
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(errors="replace")
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 HISTORY_PATH = PROJECT_DIR / "scripts" / "x_post_history.json"
 

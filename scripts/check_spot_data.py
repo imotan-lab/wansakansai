@@ -35,6 +35,7 @@
        （spot.js が楽天の物販枠の商品をこれで選ぶ。manner＝マナーウェアが必須の場所がある、carry＝キャリー・カートが必須の場所がある。
         「推奨」「どちらか選べる」「イベント時だけ」は付けない）
   NG17 closed が true 以外 … 全面閉鎖中の印。再開したら false にせず項目ごと消す
+  NG18 remarks が150字未満 … 薄い解説。200字未満は「注意」として出す（止めない。決まりは200字以上なので書き足す）
   ※ NG7 の範囲（緯度33.3〜35.9・経度134.2〜136.9）は今の掲載地域（近畿6府県）に合わせたもの。地域を広げる時はここも直す
 
 使い方:
@@ -76,14 +77,25 @@ def exact_file(rel: str) -> bool:
     return p.is_file()
 
 
-def removed_ids(spots: list) -> list:
+def removed_ids(spots: list):
+    """git HEAD にあって今は無い id。比べられなかった時は None（「消えていない」と取り違えない）"""
     import subprocess
+    if not (ROOT / ".git").exists():
+        return []   # 試験用の写しなど、git の外では比べようがない
     try:
-        head = subprocess.run(["git", "show", "HEAD:data/spots.json"], cwd=ROOT, capture_output=True, timeout=30)
+        head = subprocess.run(["git", "show", "HEAD:data/spots.json"], cwd=ROOT, capture_output=True, timeout=30, check=True)
         before = {s.get("id") for s in json.loads(head.stdout.decode("utf-8"))}
     except Exception:
-        return []
+        return None
     return sorted(before - {s.get("id") for s in spots})
+
+
+def notes_of(spots: list) -> list:
+    """止めないが直してほしいもの"""
+    tail = [f"{s.get('id')}（{s.get('name')}）: temporary の note が括弧で終わっている（画面で期限の括弧と重なる）"
+            for s in spots for t in s.get("temporary") or [] if str(t.get("note", "")).endswith(("）", ")"))]
+    return tail + [f"{s.get('id')}（{s.get('name')}）: 備考が{len(s.get('remarks') or '')}字（200字以上にする）"
+            for s in spots if 150 <= len(s.get("remarks") or "") < 200]
 
 
 def check(spots: list) -> list:
@@ -171,6 +183,8 @@ def check(spots: list) -> list:
                 ngs.append(f"{sid}（{name}）: gear は {sorted(GEAR)} の語の配列（重複なし）（今: {gr!r}）")
         if s.get("dogArea") == "carry-only" and "carry" not in (s.get("gear") or []):
             ngs.append(f"{sid}（{name}）: dogArea=carry-only なのに gear に carry が無い（物販枠にキャリー・カートが出ない）")
+        if len(s.get("remarks") or "") < 150:
+            ngs.append(f"{sid}（{name}）: 備考が{len(s.get('remarks') or '')}字しかない（200字以上にする）")
         mx = (s.get("dogRun") or {}).get("maxSize")
         if mx not in (None, "small", "medium", "large"):
             ngs.append(f"{sid}（{name}）: dogRun.maxSize の値が想定外: {mx!r}")
@@ -182,14 +196,18 @@ def main() -> int:
     spots = json.loads(SPOTS.read_text(encoding="utf-8"))
     ngs = check(spots)
     gone = removed_ids(spots)
-    if gone and "--allow-removed" not in sys.argv:
+    if gone is None:
+        ngs.append("消えたスポットが無いかを git と比べられなかった（もう一度流す。続くなら git の状態を見る）")
+    elif gone and "--allow-removed" not in sys.argv:
         ngs.append(f"git HEAD にあったスポットが消えている: {', '.join(gone)}（ページのURLが切れる。人が決めて消す時だけ --allow-removed）")
     if "--json" in sys.argv:
-        print(json.dumps({"ok": not ngs, "ngs": ngs}, ensure_ascii=False))
+        print(json.dumps({"ok": not ngs, "ngs": ngs, "notes": notes_of(spots)}, ensure_ascii=False))
     else:
         print(f"=== スポットデータ点検: {len(spots)}件 / NG {len(ngs)}件 ===")
         for n in ngs:
             print("  NG:", n)
+        for n in notes_of(spots):
+            print("  注意:", n)
     return 1 if ngs else 0
 
 

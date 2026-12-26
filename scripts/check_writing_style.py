@@ -26,6 +26,8 @@ import re
 import sys
 from pathlib import Path
 
+from safe_write import write_json
+
 SPOTS_JSON = Path(__file__).resolve().parent.parent / "data" / "spots.json"
 
 
@@ -47,6 +49,11 @@ def detect_violations(remarks: str) -> list[str]:
         issues.append("半角括弧「()」を含む → 全角「（）」に置換")
     if re.search(r"\d{1,2}:\d{2}-\d{1,2}:\d{2}", remarks):
         issues.append("時間範囲に半角ハイフンを使用 → 全角波ダッシュ「〜」に置換")
+    if "【" in remarks:
+        issues.append("【】の見出しを含む（見出しにせず文で書く）")
+    m = re.search(r"20\d\d年\d+月\d+日(から|より)", remarks)
+    if m:
+        issues.append(f"日付付きの告知「{m.group(0)}」を含む（今の状態だけを書く。終わる日が分かるものは temporary へ）")
     if not remarks.rstrip().endswith("。"):
         issues.append("末尾が「。」で終わっていない")
     return issues
@@ -102,10 +109,7 @@ def main():
             manual_required.append({"name": name, "issues": manual_only})
 
     if args.fix and changed:
-        SPOTS_JSON.write_text(
-            json.dumps(data, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        write_json(SPOTS_JSON, data)
 
     if args.json:
         print(json.dumps({

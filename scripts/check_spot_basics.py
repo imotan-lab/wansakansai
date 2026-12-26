@@ -52,17 +52,11 @@ def now():
     return datetime.datetime.now().strftime("%Y/%m/%d %H:%M:%S")
 
 
-LOG_LINES = []
-
-
 def log(msg):
-    LOG_LINES.append(f"[{now()}] {msg}")
-
-
-def flush_log():
+    """1行ごとに書き足す（途中で落ちても、そこまでの記録が残る）"""
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     with open(LOG_DIR / f"spot_basics_{datetime.date.today():%Y-%m-%d}.log", "a", encoding="utf-8") as f:
-        f.write("\n".join(LOG_LINES) + "\n")
+        f.write(f"[{now()}] {msg}\n")
 
 
 def km(lat1, lng1, lat2, lng2):
@@ -243,7 +237,6 @@ def mark_geo_ok(sid, reason):
     d[sid] = {"lat": spots[sid]["lat"], "lng": spots[sid]["lng"], "reason": reason, "date": f"{datetime.date.today():%Y-%m-%d}"}
     GEO_OK.write_text(json.dumps(d, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     log(f"[geo-ok] {sid} {reason}")
-    flush_log()
     print(f"確認済みに記録: {sid}（座標 {spots[sid]['lat']}, {spots[sid]['lng']} が変わらない限り再び要確認にしない）")
     return 0
 
@@ -294,7 +287,6 @@ def main():
             for k in bad:
                 print(f"    {k}: {r[k]['status']} {r[k]['detail']}")
     log(f"=== 終了 要確認{flagged}件 / {len(targets)}件 ===")
-    flush_log()
     if a.json:
         print(json.dumps(results, ensure_ascii=False, indent=1))
     else:

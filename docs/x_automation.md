@@ -11,11 +11,11 @@
 - **更新の投稿は、その項目の前回の投稿と文面が同じなら出さない**（2026-12-25・運営者決定。毎日追記されるクマの項目で、同じ投稿が3日続いたため）。判定は post_danger_to_x.py の split_same_text、比べる相手は x_post_history.json の text_full。「追加」は必ず投稿する。見送った分は出力に「前回と同じ文面のため投稿しない」と出て、結果ファイルの skipped_same_text に入る
 - 差分検出は `scripts/dangers_prev.json`（前回スナップショット、.gitignore）と現在の dangers.json を比較
 - 投稿ライブラリ: `C:/Users/imao_/.claude/x_poster.py`（汎用、Playwright使用）
-- 投稿本文は「入口」位置づけで最低限（場所・種別）+ サイト誘導URL + ハッシュタグ5個（#わんさかんさい #犬のいる暮らし #{県}わんこ #犬の安全 #毒餌注意）
+- 投稿本文は「入口」位置づけで最低限（場所・種別）+ サイト誘導URL + ハッシュタグ4個（#わんさかんさい #犬のいる暮らし #{県}わんこ #犬の安全）。種別に「毒餌」が入る時だけ #毒餌注意 を足す
 - 都道府県タグはlocationから自動判定（大阪/兵庫/京都/奈良/滋賀/和歌山、該当なしは「関西」）
 - 文字数カウントはX内部仕様（日本語1文字=2、URL=23固定）で計算。280ウェイト上限（=日本語実質140文字）
-- 投稿は `[data-testid="tweetButtonInline"]` が画面外になりがちなので **Ctrl+Enterショートカット** で送信
-- 複数件の場合は1件ずつ分割投稿（間隔2秒）
+- 投稿ボタンが画面外になりがちなので **Ctrl+Enterショートカット** で送信（画面の部品の探し方は x_poster.py が正本。2026-12-20 にXの画面が作り直された）
+- 複数件の場合は1件ずつ分割投稿（間隔30〜120秒のランダム）
 - 投稿失敗してもタスクは続行（メール本文に失敗内容+投稿本文を記載、ユーザーが手動フォロー）
 - 投稿結果は `scripts/x_post_result.json` に保存され、メール通知で本文確認可能
 
@@ -43,7 +43,7 @@
      - 90日の試算（8回平均）: 表示300回以上か写真ありが約7割、表示50回未満が約2.5割、違うスポット約87/90、同じスポットは最多2回。`python scripts/post_daily_spot.py --simulate 90` で確かめられる（投稿も履歴の書き換えもしない）
 
 2. **新規スポット追加時** - `scripts/post_new_spot.py <spot_id>`
-   - スポット追加作業の最後に手動/自動で呼び出す
+   - **ふだんは手で呼ばない**。`merge_new_spots.py --apply` が順番待ち（`scripts/new_spot_queue.json`）に足し、daily-spot タスクの `post_next_new_spot.py` が今日のおすすめの代わりに1日1件出す。手で呼ぶのは急ぐ時だけ
    - 「【新スポット追加】」プレフィックスで既存の daily post と見分ける
    - 投稿前遅延は短め（5〜20分）
 
@@ -88,7 +88,7 @@
   - **bot検知・アカウントロック（2026-07-10実例）**: 投稿ボタン待ちタイムアウト（`SideNav_NewTweet_Button` 不可視）で失敗し、アクセスが `x.com/account/access`（Cloudflare「Verify you are human」）に飛ぶ場合はbot検知によるロック。**CAPTCHA解除はAIでは代行不可（人間確認）**。手順: ①上記コマンドで専用Chromeを手動起動（AIが起動まで代行可）②ユーザー本人がチェック→解除フロー完了→タイムライン表示を確認して閉じる ③`python "C:/Users/imao_/.claude/refresh_x_cookies.py" --auto wansakansai` でCookie取り直し ④ログイン確認は投稿なしのチェックスクリプトで行う（storage_stateでx.com/homeを開き投稿ボタン有無を見る）。解除直後の即再投稿はしない（Bot感回避。次回定時から自然再開）
   - **★まず投稿なしの確認を流す★** `python "C:/Users/imao_/.claude/x_poster.py" check wansakansai`（uchidokoro も同じ）。ホームが開けて投稿ボタンが見えれば OK。NG の文で「HTTP 403（弾かれた）」「投稿ボタンが出ない（ログイン切れか画面の変更）」を見分ける
   - **画面なしのブラウザの締め出しと画面の作り直し（2026-12-20実例）**: 両アカウントが同じ日に `SideNav_NewTweet_Button` 待ちで失敗し、エラー画像は真っ白。原因は2つ重なっていた。①X が名乗りに `HeadlessChrome` が入ったアクセスを 403（中身が空）で弾くようになった。`user_agent` を変えても `sec-ch-ua` と `navigator.userAgentData` に残るので、`x_poster.py` の `_open_context` と `_new_page`（CDP の `Emulation.setUserAgentOverride`）で全部「Google Chrome」にそろえた ②X の画面が作り直され `data-testid` がほぼ全部消えた。入力欄は `textarea`、投稿画面は `role="dialog"`、左メニューの「ポスト」は `a[href="/compose/post"]`。部品の探し方は `x_poster.py` 冒頭の `POST_LINK` 等にまとめた。**見分け方**: IP の締め出しなら curl でも 403 になる（この時は curl は 200・`sec-ch-ua` に HeadlessChrome を入れた curl だけ 403）。`delete_x_post_search.py` は 2026-12-26 に今の画面に合わせて作り直した（探す所まで実物で確認。消す所は消す投稿が無く未実行）。`delete_x_post.py` は古いままで動かない
-  - **再発時の根治策（2026-07-10決定: 初回のため様子見中）**: X公式APIへの移行。無料枠は2026年2月廃止→従量課金（投稿$0.01/通・最低$5チャージ・新規$10バウチャー）で、当サイトの月40通なら**月約60円**。移行時はユーザーが開発者登録＋支払い設定（本人作業）→APIキー受領後にAIが投稿スクリプト3本（daily/weekly/danger）をAPI方式へ書き換え・Playwright方式はフォールバック温存。ロックが頻発するようならこれを実施
+  - **再発時の根治策（2026-07-10決定: 初回のため様子見中）**: X公式APIへの移行。無料枠は2026年2月廃止→従量課金（投稿$0.01/通・最低$5チャージ・新規$10バウチャー）で、当サイトの月40通なら**月約60円**。移行時はユーザーが開発者登録＋支払い設定（本人作業）→APIキー受領後にAIが投稿の部品 `x_poster.py` をAPI方式へ書き換え（daily・danger・新スポット・ブログ・季節特集が全部これを使う）・Playwright方式はフォールバック温存。ロックが頻発するようならこれを実施
 - 初期セットアップの残骸: `scripts/x_cookies_raw.json`（Cookie-Editor出力、gitignore）は初回のCookie取得のみに使用。現在は未使用
 
 ## プロファイルのキャッシュ自動クリア

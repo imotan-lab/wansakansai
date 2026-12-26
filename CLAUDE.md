@@ -33,8 +33,7 @@
 - **★Search Console の登録リクエストを毎日10件★**（2026-11-11・運営者決定）。台帳 `C:/Users/imao_/Documents/wansakansai/index_request_queue.json` を `scripts/index_request_queue.py` で読み書きし、spot-update-am の STEP 10.5 が先頭から頼む（画面操作 `docs/search_console_request.js` の使い方は SKILL.md）。**Indexing API は使わない**（求人・ライブ配信専用で規約違反）。台帳が空になったら Search Console の一覧から `--seed` で補充する
 - OGPタグは各HTMLの `<head>` に静的記述で統一（画像: images/ogp-2026.jpg）。**JSでの動的注入は禁止**。OGPを追加・変更する時は静的HTMLに直接書く（spots/はgenerate_spot_pages.pyが埋め込む）
 - **トップページのタイトルと説明文**: タイトル「関西で犬とお出かけ｜260か所以上から探せる｜わんさかんさい」。**件数は「260か所以上」と下限で書く**。**スポットが書いてある数を下回ると `generate_spot_pages.py` が★で警告する**ので、その時は index.html の title・description・og・構造化データを直す。280を超えたら数字を上げてよい。「穴場」「おすすめ」「実際に訪問」は入れない（根拠が無い）。経緯はCLAUDE_history.md
-- canonical URL: 全ページに設定済み（spot.htmlはJSで動的更新）
-- JSON-LD構造化データ: index.htmlにWebSite、spot.jsでPlace（スポットごとに動的生成）
+- canonical とJSON-LDは静的HTMLに書く（スポット＝Place・visited＝ItemList は生成スクリプト、ブログ＝BlogPosting は `add_blog_img_size.py`、トップ＝WebSite。JSでは作らない）
 - **AdSense**: 広告コードは2026-05-25に全HTMLから除去（ads.txtは残置）。不承認は2回とも「有用性の低いコンテンツ」（2026-04-19・09-12）＝コンテンツの価値の問題。アカウントは運営者のGoogleアカウント（authuser=0。アドレスはこのファイルに書かない＝CLAUDE_history.md）・pub-2097489177716087。**承認されたら広告コードを戻す**（復元手順・再申請の操作はCLAUDE_history.md）
   - **対策は一次情報**（訪問・自前写真・訪問メモ `visit`・写真キャプション `captions`・`editorial.html`・最終確認日 `lastChecked`。いずれも公開済み）。**テキストをこれ以上磨いても同じ理由で落ちる**。本文は `C:/Users/imao_/Documents/wansakansai/adsense_recovery_plan_2026-09-12.md`
   - **新規スポットは「検索需要の根拠があり、訪問予定のあるもの」だけ追加する**（根拠は Search Console のクエリと `scripts/collect_suggest.py`、重点リストは `Documents/wansakansai/research/seasonal_targets_2026-09-12.md`。2AI検証してから載せ、2〜3週間以内に撮りに行く）。**例外: 運営者が実際に訪問して自前の写真がある場所は、需要が無くても載せてよい**（2AI検証・犬の可否・宿泊専用の扱いは通常どおり）
@@ -139,11 +138,11 @@
 - **スポットを追加・編集・削除したら** 以下2つを順に実行してからコミットすること
   - `python generate_spot_pages.py` で `spots/{id}.html` 静的ページを再生成（SEO的に必須）
   - `python generate_sitemap.py` で sitemap.xml を再生成
-- **データの点検フック（2026-12-12）**: Edit/Write で `data/spots.json`・`data/dangers.json` を書くと `scripts/hook_check_data.py` が点検3本を流し、NGを知らせる（**止めない**。自動タスクの中でも動く）。登録は `.claude/settings.json`、ログは `C:/Users/imao_/.claude/logs/wsk_datahook_YYYY-MM-DD.log`（リポジトリの外）。**フックを直したら `python scripts/test_hook_check_data.py`**。止める形にするのは自動タスクが詰まらないと確かめてから
+- **データの点検フック（2026-12-12）**: Edit/Write で `data/` の spots.json・dangers.json・seasonal_notes.json を書くと `scripts/hook_check_data.py` が点検3本を流し、NGを知らせる（**止めない**。自動タスクの中でも動く）。登録は `.claude/settings.json`、ログは `C:/Users/imao_/.claude/logs/wsk_datahook_YYYY-MM-DD.log`（リポジトリの外）。**フックを直したら `python scripts/test_hook_check_data.py`**。止める形にするのは自動タスクが詰まらないと確かめてから
 - **★スポットを削除する前に必ずX投稿履歴を確認する★** `python scripts/check_x_posted.py {スポットID}`。**サイトから消してもXのポストは残る**ので、該当があればXのポストも消すか判断する（`--orphans` で削除漏れを一括検出）。**代わりに見せるページがあれば `scripts/moved_spots.json` に足す**（元のアドレスから案内し、Xは残せる）。消す時は **`python scripts/delete_x_post_search.py --match "文言" --date 投稿した日`（探すだけ）→ `--delete`**。「不明」と出たら少し空けて流し直す。`scripts/delete_x_post.py` は古くて動かない
 - スポット詳細ページのURLは `https://wansakansai.com/spots/{id}.html` が正規（旧 `spot.html?id=xxx` は自動リダイレクト）。内部リンクは `spots/{id}.html` 形式で書く
 - spots/ 配下のHTMLは `generate_spot_pages.py` の出力なので**手動編集禁止**。再生成で上書きされる（`spots/index.html` も同スクリプトが生成する全スポット一覧ページ。削除対象からは除外済み）
-- プッシュ後はデプロイ完了を待ち、本番 https://wansakansai.com を確かめる。本番の確認は内蔵のブラウザ（プレビューの道具）で行い、運営者のChromeに干渉しない。確かめた結果を報告し、運営者にも見てもらう
+- プッシュ後はデプロイ完了を待ち（失敗は GitHub Actions が数時間おきに見つけてやり直す）、本番 https://wansakansai.com を確かめる。本番の確認は内蔵のブラウザ（プレビューの道具）で行い、運営者のChromeに干渉しない。確かめた結果を報告し、運営者にも見てもらう
 - 絵文字は使わない（AI特有の表現を避ける）
 
 ## 静的内部リンク（インデックス対策・2026-08-25導入）
@@ -199,7 +198,7 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 ## スポット情報 定期チェック（自動タスク）
 - タスクID: wansakansai-spot-update-am（前半5件・毎日 昼12:10）/ wansakansai-spot-update-pm（後半5件・毎日 深夜2:37）。最後に見た日が古い順に回すので実行順は影響しない
 - **調べる役と直す役は1本のタスクにまとめてある**（独立性はCodexの独立検証が担う。経緯はCLAUDE_history.md）
-- **チェック優先度は「最後に見た日が古い順」**（2026-12-25 に「回数の少ない順」から変更。期限や季節の割り込みで回数が増えたスポットが、何か月も回ってこなかったため。日付の無い新規は最優先、日付が同じなら回数の少ない順。回数は記録として数え続ける）。対象取得は `scripts/get_next_check_targets.py`、更新は `scripts/update_check_count.py`。詳細は各タスクのSKILL.md参照
+- **チェック優先度は「最後に見た日が古い順」**（日付の無い新規は最優先、日付が同じなら回数の少ない順。回数は記録として数え続ける）。対象取得は `scripts/get_next_check_targets.py`、更新は `scripts/update_check_count.py`。詳細は各タスクのSKILL.md参照
 - **★書き足すのは「知らないと現地で困ること・行くかどうかを決めること」だけ（2026-10-13・運営者と決定）★** 足す: 犬が入れない場所・犬の条件（サイズ・ワクチン・鑑札・マナーウェア）・閉まる時間・休み・料金・駐車場・予約の要否。足さない: イベント・メニュー・乗り物の時刻・細かい料金区分・交通機関の細部・由来。誤りの訂正と施設側の変更を拾うのはこれまでどおり（線引きは新しく足す時だけ）。am/pm の STEP 4 と `build_codex_spot_prompt.py` に同じ線引き
 - **★シーズン前の見直し（2026-11-26・運営者と決定）★** 紅葉（10/1〜11/20）・桜（3/1〜4/5）の期間中、名所を検索の多い順に前半・後半で1件ずつ割り込ませ、混む時期だけの決まり（臨時の料金・駐車場・入庫制限・交通規制・犬の扱い）を探す。期間は `scripts/season_windows.py`、変えたら `python scripts/test_season_priority.py`。書き方は am/pm の STEP 2
 - **トップの絞り込みに出る値（駐車場・ドッグラン・トイレ・入場料・tags・犬のサイズ）も毎回1つずつ見る**
@@ -217,11 +216,12 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - ログ出力はlog.py経由。log.pyはログ名で出力先を振り分け: spot_check_*とwansakansai_*は.claude/logs/へ、それ以外はDocuments/uchidokoro/logs/へ
 
 ## 危険情報（data/dangers.json）
-- 毎日自動更新あり（毎朝6:31 JST、ローカルスケジュールタスクで実行。夜間セッション制限の回避＋朝の散歩前に更新が届く配置。夜に戻さない）
+- 毎日自動更新あり（毎朝6:31。朝の散歩前に届く配置なので夜に戻さない）
 - タスクID: wansakansai-danger-update
 - メール通知は変化・異常時のみ（send_notify.py wansakansai。「静かなのが正常」ポリシー＝上記「自動タスク共通方針」参照）。**更新の中身は `--changes-file` で 前→後 と理由・出典、判断依頼は `--pending-file` で項目ごとに本文へ入れる**（2026-09-14〜15・書き方はSKILL.md STEP 7。`--skipped` はエラーだけ。件名は中身に合わせて変わる）
 - ログ: C:\Users\imao_\.claude\logs\wansakansai_YYYY-MM-DD.log（自動削除なし）
 - Dropboxバックアップ: Dropbox の Claude_backup/自動タスク/wansakansai-danger-update/（フルパスは危険情報タスクの SKILL.md。個人名の入るパスはこのファイルに書かない）
+- id の番号と消した事案は台帳 `data/dangers_ledger.json`（手で足す・消す時も直す）
 - 情報源: 自治体公式サイト + SNS（X、Instagram、Threads）
 - SNS情報は「SNS上の報告」等と明記し、公式情報と区別する
 - 1件だけの未確認情報は掲載しない（複数アカウントからの報告があるもののみ）
@@ -251,9 +251,9 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 タスクID: wansakansai-weekly-seo（毎週金曜の朝。データ確定が4日遅れのため）。ログ: `.claude/logs/wansakansai_seo_YYYY-MM-DD.log`。流れと取り方は SKILL.md と `docs/weekly_seo_capture.md`（Claudeが読み取り、**Codexが独立に読んで1文ずつデータと照らす**）
 - **読む人は運営者**（SEOに詳しくない）。専門用語を使わず、数字には何の数字かを添える。**Google（Search Console）とGA4を混ぜない**。事実と推測を分け、次にやることは0〜3件（根拠が弱ければ出さない）
 - **★前にやったことの記録 `C:/Users/imao_/Documents/wansakansai/weekly_actions.json`★** 検索の数字に効きそうな変更（題名・構成・写真・新しいページ）をしたら、対話でもタスクでも1行足す（`date`・`what`・`check`）
-- **★数字を作らない★** 画面テキストを手で切り分けず `--expect-clicks` で検算。合わなければ `seo_week_build.py` が止める
+- **★数字を作らない★** 画面テキストを手で切り分けず `seo_ingest.py --expect-clicks` で検算（合わなければ取り込みを止める）。`seo_week_build.py` も画面の合計と照らして止める
 - **★1週間の増減だけで語らない★** 12週の棒グラフと直近4週間の比較を必ず載せる
-- **★順位がそろって動いたら、まず Google の更新と重なっていないかを見る（2026-12-08）★** `scripts/google_ranking_updates.py` が公式（検索ステータスダッシュボード）の一覧を取り、`seo_week_build.py --updates` が週ごとの平均順位と重なりをデータに入れる。11月の減少を「外出が減った週かも」と取り違えた（実際は11月のコアアップデートの途中でトップの順位が落ちていた）
+- **★順位がそろって動いたら、まず Google の更新と重なっていないかを見る（2026-12-08）★** `scripts/google_ranking_updates.py` が公式（検索ステータスダッシュボード）の一覧を取り、`seo_week_build.py --updates` が週ごとの平均順位と重なりをデータに入れる
 - **★PDF生成にPowerPointを使わない★**（matplotlib の PdfPages）
 - 累積CSVと記録はローカルのみなので毎回Dropboxへ退避。GA4のプロパティは「犬阪んさい」（`a388917488p530354793`）
 - **未着手**: Search Console・GA4 のAPI化（今はChrome未接続だとエラーメール）
@@ -312,8 +312,8 @@ JS描画だけだとレンダリング前HTMLにリンクが残らず、Google�
 - **★最上位はユーザーの実体験。ただし「そのとき、そうだった」事実で、今もそうである保証ではない★** 季節や潮位で運用が変わる場所（海水浴場・干潟・冬季閉鎖）はとくに公式の現行案内を見る。食い違ったら実体験を捨てず「訪問時はこうだった」と時期を添えて書き、現行は公式で確認するよう促す。ネット側が食い違えばネット側を直す
 
 ## スポット追加の流れとチェックリスト
-- **対話でスポットを足す時は、先にスキル `wansakansai-add-spot`（`.claude/skills/`）を読む**（追加の流れと確認項目。2026-12-12にここから移した）。決まりの正本は、この CLAUDE.md の調査ルール・文体ルール・スポットデータ項目のまま
-- tags の意味: `sakura`桜の名所 / `koyo`紅葉の名所 / `water`川遊び・水遊び可 / `small-dog-only`小型犬のみ / `rain`屋内・屋根付きあり（タグを増やしたらこの行も直す）
+- **対話でスポットを足す時は、先にスキル `wansakansai-add-spot`（`.claude/skills/`）を読む**（追加の流れと確認項目。`.claude/` は git に入らないので、別のPCでは Dropbox の Claude_backup から写す）。決まりの正本は、この CLAUDE.md の調査ルール・文体ルール・スポットデータ項目のまま
+- tags の意味: `sakura`桜の名所 / `koyo`紅葉の名所 / `water`川遊び・水遊び可 / `small-dog-only`小型犬のみ / `rain`屋内・屋根付きあり / `stay-ok`日帰りで楽しめて泊まることもできる / `stay-only`宿そのもの（タグを増やしたらこの行も直す）
 
 ## remarks（備考）の文体ルール
 スポット情報の `remarks` フィールドは下記のルールで統一する。新規追加・更新時は必ず守ること。自動チェックも走るが、書く時点で意識する。

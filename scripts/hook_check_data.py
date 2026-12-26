@@ -26,7 +26,7 @@ from pathlib import Path
 
 LOG_DIR = Path("C:/Users/imao_/.claude/logs")
 TIMEOUT = 120
-TARGETS = {"spots.json", "dangers.json"}
+TARGETS = {"spots.json", "dangers.json", "seasonal_notes.json"}
 
 
 def log(lines):

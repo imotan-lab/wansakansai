@@ -26,6 +26,10 @@ import argparse, datetime, io, json, os, re, sys
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_spot_data  # noqa: E402  公開前の関所。同じ決まりを取り込みの時にも使う
+from check_spot_data import TAGS  # noqa: E402
+from safe_write import write_json  # noqa: E402
 SPOTS = os.path.join(ROOT, "data", "spots.json")
 
 ALLOW_VISITED = False
@@ -33,10 +37,9 @@ ALLOW_VISITED = False
 REQUIRED = ["id", "name", "address", "lat", "lng", "category", "dogSize", "parking",
             "toilet", "dogRun", "admission", "visited", "remarks", "imageUrl",
             "officialUrl", "tags", "aliases"]
-OPTIONAL = ["temporary", "stairs", "barrierFree", "images", "dogArea",
-            "stayKeyword", "rakutenHotelId", "jalanYadId"]
+OPTIONAL = ["temporary", "stairs", "barrierFree", "images", "dogArea", "carryLabel", "gear", "closed",
+            "stayKeyword", "rakutenHotelId", "jalanYadId", "visit", "captions"]
 CATEGORIES = {"park", "walk", "other", "riverside", "beach", "dogrun", "michinoeki", "garden"}
-TAGS = {"sakura", "koyo", "water", "rain", "small-dog-only", "stay-ok", "stay-only"}
 BAD_CHARS = [("(", "半角丸括弧"), (")", "半角丸括弧"), ("～", "全角チルダ"), ("~", "半角チルダ")]
 
 
@@ -80,8 +83,9 @@ def check(spot, existing_ids, existing_names, errors, warns):
         w("remarks に年入りの日付がある（期限つきなら temporary へ）")
     if spot.get("visited") is not False and not ALLOW_VISITED:
         e("visited は false にすること（運営者が実際に訪問・宿泊した場合だけ --visited-ok を付ける）")
-    if spot.get("imageUrl") != "":
-        e("imageUrl は空文字にすること")
+    imgs = spot.get("images") or []
+    if spot.get("imageUrl") != (imgs[0] if imgs else ""):
+        e("imageUrl は images の1枚目と同じ（写真が無ければ空文字）にすること")
     if not str(spot.get("officialUrl", "")).startswith("https://"):
         e("officialUrl が https:// で始まっていない")
     al = spot.get("aliases") or []
@@ -134,6 +138,11 @@ def main():
         names.add(d.get("name"))
         adds.append(d)
 
+    # 公開前の関所と同じ点検も通す（取り込んだ後に関所で止まる往復をなくす。2026-12-26）
+    new_ids = {d.get("id") for d in adds}
+    errors += [f"（関所）{n}" for n in check_spot_data.check(spots + adds)
+               if any(n.startswith((f"{i}（", f"{i}:")) for i in new_ids)]
+
     for w in warns:
         print(f"[注意] {w}")
     for e in errors:
@@ -146,8 +155,7 @@ def main():
         print("--apply を付けると data/spots.json の末尾に追加する")
         return 0
     spots.extend(adds)
-    io.open(SPOTS, "w", encoding="utf-8").write(
-        json.dumps(spots, ensure_ascii=False, indent=2) + "\n")
+    write_json(SPOTS, spots)
     print(f"data/spots.json に {len(adds)} 件追加（計 {len(spots)} 件）")
     # X投稿のキューに足す（daily-spot タスクが先頭から1日1件、今日のおすすめの代わりに投稿する）
     qpath = os.path.join(ROOT, "scripts", "new_spot_queue.json")
@@ -158,7 +166,7 @@ def main():
     for d in adds:
         if d["id"] not in queue:
             queue.append(d["id"])
-    io.open(qpath, "w", encoding="utf-8").write(json.dumps(queue, ensure_ascii=False, indent=2) + "\n")
+    write_json(qpath, queue)
     print(f"X投稿キュー scripts/new_spot_queue.json に {len(adds)} 件追加（待ち {len(queue)} 件・1日1件投稿）")
     print("次に: check_writing_style.py --fix → generate_spot_pages.py → generate_sitemap.py")
     return 0

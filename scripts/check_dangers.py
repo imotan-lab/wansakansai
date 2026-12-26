@@ -58,6 +58,7 @@ ALLOWED_TYPES = {
     "その他の注意",   # 上のどれでもないもの（わな・花火の音による脱走など）
 }
 
+DESC_LONG = 1500
 SUMMARY_MIN, SUMMARY_MAX = 25, 70   # SKILL.mdの目安は30〜60字。多少の幅は許す
 
 PAIRS = (("（", "）"), ("(", ")"), ("「", "」"), ("【", "】"), ("『", "』"))
@@ -152,6 +153,30 @@ def check_entries(entries):
     return ng
 
 
+def check_seasonal(path):
+    """常設の注意（data/seasonal_notes.json）の形を見る。崩れると危険情報ページの欄ごと黙って消えるため（2026-12-26）"""
+    ng = []
+    try:
+        notes = json.load(io.open(path, encoding="utf-8-sig"))
+        assert isinstance(notes, list) and notes and all(isinstance(n, dict) for n in notes)
+    except Exception as ex:
+        return [f"seasonal_notes.json を読めない: {type(ex).__name__}: {ex}"]
+    ids = [n.get("id") for n in notes]
+    if len(set(ids)) != len(ids):
+        ng.append("seasonal_notes.json: id が重なっている")
+    for n in notes:
+        i = n.get("id")
+        for k in ("id", "title", "text"):
+            if not isinstance(n.get(k), str) or not n[k].strip():
+                ng.append(f"seasonal_notes.json {i}: {k} が空か文字でない")
+            elif unbalanced(n[k]) or TAG_RE.search(n[k]):
+                ng.append(f"seasonal_notes.json {i}: {k} に閉じていない括弧かHTMLタグがある")
+        m = n.get("months")
+        if not isinstance(m, list) or not m or any(type(x) is not int or not 1 <= x <= 12 for x in m) or len(set(m)) != len(m):
+            ng.append(f"seasonal_notes.json {i}: months は1〜12の整数の配列（重複なし）")
+    return ng
+
+
 def check_posts(entries):
     """これから投稿される文面を実際に組み立てて点検する。
 
@@ -224,6 +249,7 @@ def main():
         print("[key] 機械チェック=NG 件数=0 投稿予定=0")
         return 1
     ng = check_entries(entries)
+    seasonal_ng = check_seasonal(BASE / "data" / "seasonal_notes.json")
     # 台帳（data/dangers_ledger.json）と照らす: 消したidを使い回していないか・next_id より大きい番号を使っていないか
     try:
         led = json.load(io.open(BASE / "data" / "dangers_ledger.json", encoding="utf-8-sig"))
@@ -246,6 +272,7 @@ def main():
     if not a.no_post_check:
         ng2, texts = check_posts(entries)
         ng += ng2
+    ng += seasonal_ng
 
     if not a.quiet:
         print(f"点検した危険情報: {len(entries)}件")
@@ -255,6 +282,12 @@ def main():
                 print(f"\n--- [{ct}] {eid} ---")
                 print(t)
             print()
+
+    # 止めないが直してほしいもの。追記を重ねると、今どうなのかが読めなくなる（2026-12-26 に9,166字まで伸びていた）
+    for e in entries:
+        n = len(str(e.get("description") or ""))
+        if n > DESC_LONG:
+            print(f"[注意] {e.get('id')}: 本文が{n}字（目安{DESC_LONG}字まで）。追記でつながず、今の状況を先頭に書き直して古い目撃は1文にまとめる")
 
     if ng:
         print(f"\n!! 問題 {len(ng)}件")

@@ -53,6 +53,7 @@ DEMAND_JSON = Path("C:/Users/imao_/Documents/wansakansai/spot_demand.json")
 
 
 def main():
+    sys.stdout.reconfigure(errors="replace")   # 画面に出せない字があっても落とさない
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--count", type=int, default=5, help="取得件数（既定: 5）")
     parser.add_argument("--skip", type=int, default=0, help="先頭からスキップする件数")

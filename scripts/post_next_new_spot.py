@@ -23,6 +23,8 @@ import datetime, io, json, os, subprocess, sys
 sys.stdout.reconfigure(encoding="utf-8")
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from safe_write import write_json  # noqa: E402
 QUEUE = os.path.join(HERE, "new_spot_queue.json")
 STATUS = os.path.join(HERE, "new_spot_post_status.json")
 SPOTS = os.path.join(ROOT, "data", "spots.json")
@@ -38,17 +40,17 @@ def load_queue():
 
 
 def save_queue(q):
-    io.open(QUEUE, "w", encoding="utf-8").write(json.dumps(q, ensure_ascii=False, indent=2) + "\n")
+    write_json(QUEUE, q)
 
 
 def write_status(result, spot_id, remaining, note=""):
-    io.open(STATUS, "w", encoding="utf-8").write(json.dumps({
+    write_json(STATUS, {
         "date": datetime.date.today().isoformat(),
         "result": result,          # posted / empty / failed / dry-run
         "spot_id": spot_id,
         "remaining": remaining,
         "note": note,
-    }, ensure_ascii=False, indent=2) + "\n")
+    })
 
 
 def already_posted(spot_id):

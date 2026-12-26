@@ -66,7 +66,7 @@ def _load_answers(d: Path, prefix: str) -> dict:
                 continue
             v = str(x.get("verdict", "")).strip()
             if v not in VERDICTS:
-                x["verdict"] = "unreachable"; x["note"] = f"(想定外の判定 {v!r}) " + str(x.get("note", ""))
+                x["verdict"] = "invalid"; x["note"] = f"(想定外の判定 {v!r}) " + str(x.get("note", ""))
             ans[x["id"]] = x
     return ans
 
@@ -85,10 +85,14 @@ def cmd_merge(a):
             status = "ban_agreed"          # 両方が犬禁止 → 人に渡す（外す候補）
         elif "ban" in (va, vb):
             status = "ban_disputed"        # 片方だけ犬禁止 → Claudeが公式を開いて決着
-        elif "missing" in (va, vb):
-            status = "incomplete"          # どちらかの答えが無い
+        elif {"missing", "invalid"} & {va, vb}:
+            status = "incomplete"          # どちらかの答えが無い・決めた語で答えていない
         elif va == "partial" or vb == "partial":
             status = "partial"             # 一部不可 → 掲載可。remarks に範囲があるか後で見る
+        elif "unreachable" in (va, vb):
+            status = "unreachable"         # 開けなかった役がある＝確かめ切れていない
+        elif va == vb == "no_mention":
+            status = "no_mention"          # 2体とも公式の記載を見つけられなかった（禁止の根拠も無い）
         else:
             status = "ok"
         rows.append({"id": sid, "name": s["name"], "status": status, "A": ra, "B": rb})
@@ -99,15 +103,16 @@ def cmd_merge(a):
 
 def cmd_report(a):
     rows = json.loads(Path(a.result).read_text(encoding="utf-8"))
-    order = ["ban_agreed", "ban_disputed", "incomplete", "partial", "ok"]
+    order = ["ban_agreed", "ban_disputed", "incomplete", "unreachable", "partial", "no_mention", "ok"]
     label = {"ban_agreed": "★両方が犬禁止（外す候補・人が決める）", "ban_disputed": "★片方だけ犬禁止（Claudeが公式で決着）",
-             "incomplete": "答えが揃っていない", "partial": "一部のみ不可（掲載可）", "ok": "問題なし"}
+             "incomplete": "答えが揃っていない", "partial": "一部のみ不可（掲載可）", "ok": "問題なし",
+             "unreachable": "ページを開けなかった役がある（確かめ切れていない）", "no_mention": "2体とも公式の記載なし（問題なしとは別に数える）"}
     for st in order:
         rs = [r for r in rows if r["status"] == st]
         if not rs:
             continue
         print(f"\n== {label[st]}: {len(rs)}件")
-        if st in ("ban_agreed", "ban_disputed", "incomplete"):
+        if st in ("ban_agreed", "ban_disputed", "incomplete", "unreachable"):
             for r in rs:
                 print(f"- {r['id']} {r['name']}")
                 for k in ("A", "B"):

@@ -15,6 +15,8 @@
 import argparse, datetime, json, re, sys
 from pathlib import Path
 
+from safe_write import write_text
+
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parent.parent
 SPOTS = ROOT / "data" / "spots.json"
@@ -44,7 +46,7 @@ def set_dates(dates: dict) -> list:
         s = s[:m.start()] + nb + s[end:]
         changed.append((sid, cur.group(1) if cur else None, d))
     json.loads(s)  # 壊れていないか
-    SPOTS.write_text(s, encoding="utf-8", newline="")
+    write_text(SPOTS, s)
     return changed
 
 

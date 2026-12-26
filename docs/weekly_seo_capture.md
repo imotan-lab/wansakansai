@@ -1,6 +1,6 @@
 # 週次レポートの数字の取り方（Search Console・GA4）
 
-週次SEOタスク（wansakansai-weekly-seo）の STEP 1b・1c で使う。2026-10-20 に実機で動かして、手で取った値と一致することを確かめた。
+週次SEOタスク（wansakansai-weekly-seo）の STEP 3（2と3）で使う。2026-10-20 に実機で動かして、手で取った値と一致することを確かめた。
 
 - 開くURLは `python scripts/seo_week_dates.py --csv C:/Users/imao_/Documents/wansakansai/seo_daily.csv` が出す。**日付を自分で計算しない**
 - 下のJSは `javascript_tool` にそのまま渡す。**返ってきた文字列を加工せずに**、Writeツールで指定のファイルに書く

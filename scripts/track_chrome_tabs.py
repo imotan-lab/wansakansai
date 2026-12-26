@@ -30,6 +30,8 @@ import json
 import sys
 from pathlib import Path
 
+from safe_write import write_json
+
 PROGRESS = Path("C:/Users/imao_/Documents/wansakansai/spot_check_progress.json")
 KEY = "open_chrome_tabs"
 
@@ -42,10 +44,8 @@ def load():
 
 
 def save(data):
-    # 進捗ファイルは他のスクリプトも読む。壊さないよう全体を読んで書き戻す
-    with io.open(PROGRESS, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
-        f.write("\n")
+    # 進捗ファイルは他のスクリプトも読む。途中で切れないよう、一時ファイルに書いてから置き換える
+    write_json(PROGRESS, data)
 
 
 def main():

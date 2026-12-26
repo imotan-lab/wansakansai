@@ -215,7 +215,7 @@ def main():
         yy += max(0.3, 0.26 * max(len(lines), len(what), len(stl))) + 0.04
         HR(fig, 0.6, yy - 0.05, 12.1, color="#eee8de", lw=0.8)
     y0 = yy + 0.15
-    T(fig, "AdSense再申請に向けた準備（運営者が決めた目標。達成しても合格が約束されるものではありません）", 0.6, y0, size=10.5, weight="bold", color=GREEN)
+    T(fig, "AdSenseの審査に向けた準備の目標（運営者が決めた数。達成しても合格が約束されるものではありません）", 0.6, y0, size=10.5, weight="bold", color=GREEN)
     tg = s["targets"]
     prog = [("写真のあるスポット", s["spots_with_photo"], tg["spots_with_photo"], "件"),
             ("ブログ", s["blog_posts"], tg["blog_posts"], "本"),
