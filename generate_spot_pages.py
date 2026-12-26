@@ -583,6 +583,8 @@ def build_body_content(spot: dict, all_spots: list = None) -> str:
     _ds = spot.get("dogSize") or {}
     _dr = spot.get("dogRun") or {}
     _warns = []
+    if "stay-only" in (spot.get("tags") or []):
+        _warns.append("宿泊専用（日帰りでは利用できません）")
     if all(_ds.get(k) is False for k in ("small", "medium", "large")):
         # 犬が入れない施設。main() で生成を止めているのでここには来ないはずだが、来ても「小型犬のみ」とは出さない
         _warns.append("犬は入れません（全サイズ不可）")
@@ -709,7 +711,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122606">
+  <link rel="stylesheet" href="../css/style.css?v=2026122607">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -727,8 +729,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
   <noscript><style>[data-wait] {{ display: none !important; }}</style></noscript>
   <script>function wskFail() {{ document.querySelectorAll("[data-wait]").forEach(function (e) {{ e.remove(); }}); }}</script>
-  <script src="../js/common.js?v=2026122606" onerror="wskFail()"></script>
-  <script src="../js/spot.js?v=2026122606" onerror="wskFail()"></script>
+  <script src="../js/common.js?v=2026122607" onerror="wskFail()"></script>
+  <script src="../js/spot.js?v=2026122607" onerror="wskFail()"></script>
 </body>
 </html>
 '''
@@ -824,7 +826,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2026122606">
+  <link rel="stylesheet" href="../css/style.css?v=2026122607">
 </head>
 <body>
 
@@ -840,7 +842,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2026122606"></script>
+  <script src="../js/common.js?v=2026122607"></script>
   <script>
     renderHeader('spots');
     renderFooter();

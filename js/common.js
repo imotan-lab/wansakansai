@@ -56,6 +56,8 @@ function dogRunSizeAllows(spot, size) {
 }
 function dogSizeWarnings(spot) {
   const out = [];
+  // 宿泊専用もここで出す（2026-12-26）。generate_spot_pages.py の _warns と文言・順番を揃える
+  if ((spot.tags || []).includes('stay-only')) out.push('宿泊専用（日帰りでは利用できません）');
   // すべて false ＝ 犬が入れない施設。掲載ルール上は載せないが、データに入ってしまった時に
   // 「小型犬のみ入場可」と出してはいけない（2026-09-28 小目津公園で本番に出た）。generate_spot_pages.py と揃える
   if (!dogSizeAllows(spot, 'small') && !dogSizeAllows(spot, 'medium') && !dogSizeAllows(spot, 'large')) {
