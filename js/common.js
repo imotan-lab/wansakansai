@@ -74,6 +74,8 @@ function dogSizeWarnings(spot) {
 }
 
 function getBasePath() {
+  // 404.html はどんな階層のアドレスでも出るので、サイトの根から数える（404.html が印を置く）
+  if (window.WSK_FROM_ROOT) return '/';
   // サブディレクトリ（blog/, spots/, themes/）内にいる場合は親ディレクトリを基準にする
   const path = window.location.pathname;
   if (path.includes('/blog/') || path.includes('/spots/') || path.includes('/themes/')) return '../';
@@ -130,11 +132,11 @@ function renderHeader(activePage) {
         <span>わんさかんさい</span>
       </a>
       <nav>
-        <ul class="nav-menu">
+        <ul class="nav-menu" id="navMenu">
           ${headerNav.map(n => `<li><a href="${resolveNavHref(n.href, base)}" class="${activePage === n.id ? 'active' : ''}">${n.label}</a></li>`).join('')}
         </ul>
       </nav>
-      <button class="hamburger" aria-label="メニューを開く" aria-expanded="false">${MENU_ICON_OPEN}</button>
+      <button class="hamburger" aria-label="メニューを開く" aria-expanded="false" aria-controls="navMenu">${MENU_ICON_OPEN}</button>
     </div>
   `;
 
@@ -154,12 +156,20 @@ function renderHeader(activePage) {
   // Hamburger toggle
   const hamburger = header.querySelector('.hamburger');
   const menu = header.querySelector('.nav-menu');
-  hamburger.addEventListener('click', () => {
-    menu.classList.toggle('open');
-    const isOpen = menu.classList.contains('open');
+  const setMenu = (isOpen) => {
+    menu.classList.toggle('open', isOpen);
     hamburger.innerHTML = isOpen ? MENU_ICON_CLOSE : MENU_ICON_OPEN;
     hamburger.setAttribute('aria-expanded', isOpen);
     hamburger.setAttribute('aria-label', isOpen ? 'メニューを閉じる' : 'メニューを開く');
+  };
+  const menuOpen = () => menu.classList.contains('open');
+  // iPhone は押せない所の click を document まで届けないことがあるので、pointerdown で見る
+  hamburger.addEventListener('click', () => setMenu(!menuOpen()));
+  document.addEventListener('pointerdown', (e) => {
+    if (menuOpen() && !e.composedPath().includes(header)) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuOpen()) { setMenu(false); hamburger.focus(); }
   });
 }
 

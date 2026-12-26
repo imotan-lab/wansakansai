@@ -1,6 +1,6 @@
 # GitHub Pages（Jekyll）の公開設定（2026-12-25）。
 # ここに書いた物はサイト（wansakansai.com）に出ない。GitHub のリポジトリからは読める。
-# 作業用のフォルダやファイルを増やしたら、ここにも足す。data/ はサイトが使うので外さない。
+# 作業用のフォルダやファイルを増やしたら、ここにも足す。data/ はサイトが使うので外さない（使っていない台帳だけ外す）。
 exclude:
   - CLAUDE.md
   - docs/
@@ -10,3 +10,4 @@ exclude:
   - "*.py"
   - "check_*.json"
   - face_detection_yunet.onnx
+  - data/dangers_ledger.json

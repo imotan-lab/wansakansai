@@ -9976,8 +9976,8 @@
     "lastChecked": "2026-12-18",
     "name": "半木の道",
     "address": "京都府京都市左京区下鴨半木町",
-    "lat": 35.047,
-    "lng": 135.759,
+    "lat": 35.047305,
+    "lng": 135.760924,
     "category": "other",
     "dogSize": {
       "small": true,
@@ -12719,6 +12719,7 @@
       "small-dog-only"
     ],
     "rakutenHotelId": "40728",
+    "jalanYadId": "331372",
     "images": [
       "images/spots/bekkan-kawanatsu/1.jpg",
       "images/spots/bekkan-kawanatsu/2.jpg",
