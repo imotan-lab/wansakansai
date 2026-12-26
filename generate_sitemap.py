@@ -44,6 +44,8 @@ def fingerprint(path):
     except OSError:
         return ''
     html = re.sub(r'\?v=\d+', '', html)          # 読み込み番号だけの違いは変更に数えない
+    # 各スポットのページにある「一覧（全N件）を見る」の数だけの違いも数えない。1件足すたびに全ページが今日になるため
+    html = re.sub(r'（全\d+件）', '', html)
     html = html.replace('\r\n', '\n')
     # 中身を js がデータから描くページは、そのデータが変わった日も「変わった日」に数える（2026-12-26）
     for rel in DATA_OF.get(path.relative_to(PROJECT_DIR).as_posix(), []):

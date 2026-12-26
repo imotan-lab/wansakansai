@@ -100,9 +100,12 @@ def main() -> int:
             if seen > 1 and not re.search(r"\sloading=", tag, re.I):
                 tag = tag[:-1].rstrip("/").rstrip() + ' loading="lazy">'
                 changed += 1
-            if re.search(r"\swidth=", tag, re.I):
-                return tag
             s = SRC_RE.search(tag)
+            if re.search(r"\swidth=", tag, re.I):
+                # 大きさが書いてあっても、画像そのものが無ければ知らせる
+                if s and not s.group(1).startswith(("http:", "https:", "data:")) and not (f.parent / s.group(1)).resolve().is_file():
+                    problems.append("ファイルが無い: " + s.group(1))
+                return tag
             if not s or s.group(1).startswith(("http:", "https:", "data:")):
                 problems.append("外部か src 無し: " + tag[:80])
                 return tag
