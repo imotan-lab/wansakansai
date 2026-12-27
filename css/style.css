@@ -1144,14 +1144,22 @@ body.sheet-open {
 }
 
 .detail-fav-btn:hover {
-  border-color: #E05555;
-  color: #E05555;
+  border-color: var(--color-danger);
 }
 
+.detail-fav-btn svg {
+  color: var(--color-danger);
+}
+
+/* 押してあれば朱で塗る（ハートは一覧でも朱） */
 .detail-fav-btn.active {
-  border-color: #E05555;
-  color: #E05555;
-  background: #FFF0F0;
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.detail-fav-btn.active svg {
+  color: inherit;
 }
 
 /* スポットのページからブログ記事の節へ直接飛んだ時、上に貼り付いたヘッダーの下に見出しが隠れないようにする */
