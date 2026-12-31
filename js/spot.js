@@ -415,7 +415,7 @@ function lastCheckedHtml(spot) {
       .filter(s => s.id !== spot.id)
       .map(s => ({ ...s, _distance: calcDistance(spot.lat, spot.lng, s.lat, s.lng) }))
       .sort((a, b) => a._distance - b._distance)
-      .slice(0, 3);
+      .slice(0, 6);   // 件数は generate_spot_pages.py の NEARBY_COUNT と同じにする
 
     if (nearby.length > 0) {
       const nearbyEl = document.createElement('div');
