@@ -714,7 +714,7 @@
   },
   {
     "id": "hanazono-chuo-park",
-    "lastChecked": "2026-12-29",
+    "lastChecked": "2026-12-31",
     "name": "花園中央公園",
     "address": "大阪府東大阪市松原南1-1-43",
     "lat": 34.6691,
@@ -1411,7 +1411,7 @@
     "gear": [
       "carry"
     ],
-    "lastChecked": "2026-12-28",
+    "lastChecked": "2026-12-31",
     "name": "安満遺跡公園",
     "address": "大阪府高槻市八丁畷町12-3",
     "lat": 34.855756,
@@ -1686,7 +1686,7 @@
         "onExpire": "この要素を削除する（1月4日から営業）"
       }
     ],
-    "lastChecked": "2026-12-29",
+    "lastChecked": "2026-12-31",
     "name": "鶴見緑地",
     "address": "大阪府大阪市鶴見区緑地公園2-163",
     "lat": 34.7078,
@@ -3995,7 +3995,7 @@
   },
   {
     "id": "seseragi-no-sato-koura",
-    "lastChecked": "2026-12-29",
+    "lastChecked": "2026-12-31",
     "name": "道の駅 せせらぎの里こうら",
     "address": "滋賀県犬上郡甲良町金屋1549-4",
     "lat": 35.201897,
@@ -4928,7 +4928,7 @@
   },
   {
     "id": "kasagi-camp",
-    "lastChecked": "2026-12-28",
+    "lastChecked": "2026-12-31",
     "name": "笠置キャンプ場",
     "address": "京都府相楽郡笠置町笠置",
     "lat": 34.759076,
