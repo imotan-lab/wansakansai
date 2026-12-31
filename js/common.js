@@ -386,7 +386,7 @@ function spotRowHTML(s, opts) {
   const visited = s.visited
     ? `<p class="row-visit${memo ? '' : ' no-memo'}"><img src="${base}images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">運営者が訪問${memo}</p>` : '';
   const excerpt = o.excerpt ? `<p class="row-excerpt">${escapeHtml(o.excerpt)}</p>` : '';
-  return `<article class="spot-row${s.visited ? ' is-visited' : ''}${has('stay-only') ? ' is-stay' : ''}">
+  return `<article class="spot-row${s.visited ? ' is-visited' : ''}">
   <div class="row-head"><h2 class="row-name"><a href="${base}spots/${encodeURIComponent(s.id)}.html" class="row-link">${escapeHtml(s.name)}</a></h2>${fav}</div>
   <p class="row-where">${escapeHtml(spotPlace(s.address))}${dist}</p>
   <p class="row-facts">駐車場 <b>${parking}</b>　入場 <b>${admission}</b>　ドッグラン <b>${dogrun}</b></p>

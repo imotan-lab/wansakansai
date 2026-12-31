@@ -162,7 +162,7 @@ def card_html(s, paid_note=False):
         memo = '<span class="row-memo">{}</span>'.format(esc(note)) if note else ""
         visited = ('\n          <p class="row-visit"><img src="../images/stamp-visited.png" alt="" class="row-stamp" width="34" height="34">'
                    "運営者が訪問{}</p>".format(memo))
-    cls = "spot-row" + (" is-visited" if s.get("visited") else "") + (" is-stay" if "stay-only" in tags else "")
+    cls = "spot-row" + (" is-visited" if s.get("visited") else "")
     return (
         '        <article class="{cls}">\n'
         '          <div class="row-head"><h3 class="row-name"><a href="../spots/{id}.html" class="row-link">{name}</a></h3></div>\n'
