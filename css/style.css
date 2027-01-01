@@ -1487,11 +1487,11 @@ body.sheet-open {
 }
 
 /* ===== Spot Detail: Danger Alert ===== */
+/* 地は塗らず朱の枠だけ（トップの「危険情報」のボタンと同じ見た目。2027-01-01） */
 .detail-danger-alert {
   margin-top: 20px;
   padding: 16px;
-  background: #FDF2F0;
-  border: 1px solid #E8C4BE;
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius-sm);
 }
 
@@ -1503,7 +1503,11 @@ body.sheet-open {
 
 .detail-danger-item {
   padding: 10px 0;
-  border-bottom: 1px solid #f0e0dc;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.detail-danger-item .danger-detail {
+  margin-top: 12px;
 }
 
 .detail-danger-item:last-of-type {
