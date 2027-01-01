@@ -980,13 +980,12 @@ body.sheet-open {
 }
 
 .detail-warn {
-  background: #FBF0EC;
   color: var(--color-danger);
-  border: 1px solid #E2BBAE;
+  border: 1px solid var(--color-danger);
   border-radius: var(--radius);
   padding: 10px 14px;
   font-weight: 700;
-  margin-bottom: 16px;
+  margin: 16px 0;
 }
 
 /* ===== Spot Detail ===== */
