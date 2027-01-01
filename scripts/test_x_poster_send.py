@@ -1,8 +1,9 @@
 """X投稿の部品 ~/.claude/x_poster.py の「送信ボタンの押し方」を、偽の x.com で試す（本物のXへはつながない）。
 
-使い方: python scripts/test_x_poster_send.py        … 8場面を同時に流す（30秒ほど）
+使い方: python scripts/test_x_poster_send.py        … 全部の場面を同時に流す（30秒ほど）
         python scripts/test_x_poster_send.py dodge1 … 1場面だけ
 """
+import json
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ SCENES = {  # 場面: (成功するはずか, 送信されるはずの回数)
     "dodge": (False, 0),       # 何度も空振り→3回であきらめる
     "dodgeclose": (False, 0),  # 空振りで画面が閉じた→成功と言わない
 }
+# 入力欄が前の形（contenteditable の div・1行が1つの箱）の画面でも同じに動くか。Xはアカウントや日で両方の形が出る（2027-01-01）
+SCENES.update({"old_" + s: SCENES[s] for s in ("shift", "nourl", "dodge1", "hang", "dodge", "dodgeclose")})
 sys.stdout.reconfigure(encoding="utf-8")
 if len(sys.argv) < 2:
     runs = [subprocess.Popen([sys.executable, __file__, s], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -39,13 +42,31 @@ X.SECRETS_DIR = Path(tempfile.gettempdir())  # 失敗時の画面写しを本番
 
 PAGE = """<!doctype html><meta charset=utf-8><body style="margin:0">
 <div role=dialog style="position:absolute;left:300px;top:50px;width:600px">
-<textarea style="width:500px;height:200px"></textarea>
+%s
 <div id=card style="height:0;background:#ddd"></div>
 <button id=b style="width:90px;height:36px;display:block">ポスト</button></div>
 <script>
-const scene = "%s", d = document.querySelector('[role=dialog]'), t = document.querySelector('textarea'),
+const scene = "%s", d = document.querySelector('[role=dialog]'), t = document.getElementById('t'),
       c = document.getElementById('card'), b = document.getElementById('b');
 let typed = false, over = 0;
+if (t.tagName !== 'TEXTAREA') {   // 前の形: 打った字を自分で受け取り、1行ごとの箱に描き直す
+  let lines = [''];
+  t.draw = function () {
+    t.textContent = '';
+    lines.forEach(function (s) {
+      const k = document.createElement('div'); k.dataset.block = 'true';
+      if (s) k.textContent = s; else k.appendChild(document.createElement('br'));
+      t.appendChild(k);
+    });
+    getSelection().selectAllChildren(t); getSelection().collapseToEnd();
+  };
+  t.addEventListener('beforeinput', function (e) {
+    e.preventDefault();
+    if (e.inputType === 'insertText') lines[lines.length - 1] += e.data;
+    else if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') lines.push('');
+    t.value = lines.join('\\n'); t.draw(); t.dispatchEvent(new Event('input'));
+  });
+}
 function grow(px) { c.style.height = px + 'px'; }
 t.addEventListener('input', function () {
   if (!typed && t.value.includes('html')) {
@@ -61,14 +82,16 @@ b.addEventListener('mousedown', function () {
   if (scene === 'dodge') grow(over %% 2 ? 290 : 100);
   if (scene === 'dodgeclose') grow(290);
 });
-d.addEventListener('click', function (e) { if (e.target === b || e.target === t) return; if (scene === 'dodgeclose') d.remove(); });
+d.addEventListener('click', function (e) { if (e.target === b || t.contains(e.target)) return; if (scene === 'dodgeclose') d.remove(); });
 b.addEventListener('click', function () {
   if (scene === 'dead') return;
   fetch('/i/api/send', {method: 'POST', body: JSON.stringify({v: t.value})}).then(function () {
     if (scene !== 'hang') d.remove();
   });
 });
-</script>""" % scene
+</script>""" % ('<div id=t contenteditable=true role=textbox data-testid=tweetTextarea_0 style="width:500px;height:200px"></div>'
+               if scene.startswith("old_") else '<textarea id=t style="width:500px;height:200px"></textarea>',
+               scene.removeprefix("old_"))
 
 sent = []
 
@@ -91,10 +114,11 @@ def fake_context(p, account, headless=True):
 X._open_context = fake_context
 X._new_page = lambda ctx: ctx.new_page()
 text = "テスト公園（滋賀）\n・入場無料\nhttps://wansakansai.com/spots/x.html\n#わんさかんさい"
-if scene == "nourl":
+if scene.endswith("nourl"):
     text = "テスト公園（滋賀）\n・入場無料"
 ok, msg = X.post_tweet("wansakansai", text, wait_seconds=0)
 want = SCENES[scene]
-good = (ok, len(sent)) == want
-print(f"### {scene}: 成功={ok} 送信回数={len(sent)} 期待={want} {'合格' if good else '不合格'} / {msg.splitlines()[0]}")
+same = all(json.loads(s)["v"] == text for s in sent)   # 送った本文が打つはずの本文と同じか
+good = (ok, len(sent)) == want and same
+print(f"### {scene}: 成功={ok} 送信回数={len(sent)} 期待={want} 本文一致={same} {'合格' if good else '不合格'} / {msg.splitlines()[0]}")
 sys.exit(0 if good else 1)
