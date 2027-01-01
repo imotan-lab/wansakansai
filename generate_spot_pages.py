@@ -721,7 +721,7 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2027010104">
+  <link rel="stylesheet" href="../css/style.css?v=2027010105">
   <script type="application/ld+json">{jsonld}</script>
 </head>
 <body>
@@ -739,8 +739,8 @@ def build_html(spot: dict, all_spots: list = None, blog_index: dict = None) -> s
   <script>window.WANSAKA_SPOT_ID = "{sid_e}";</script>
   <noscript><style>[data-wait] {{ display: none !important; }}</style></noscript>
   <script>function wskFail() {{ document.querySelectorAll("[data-wait]").forEach(function (e) {{ e.remove(); }}); }}</script>
-  <script src="../js/common.js?v=2027010104" onerror="wskFail()"></script>
-  <script src="../js/spot.js?v=2027010104" onerror="wskFail()"></script>
+  <script src="../js/common.js?v=2027010105" onerror="wskFail()"></script>
+  <script src="../js/spot.js?v=2027010105" onerror="wskFail()"></script>
 </body>
 </html>
 '''
@@ -836,7 +836,7 @@ def build_index_html(spots: list) -> str:
   <link rel="icon" type="image/png" sizes="96x96" href="../images/favicon-96.png">
   <link rel="icon" type="image/png" sizes="192x192" href="../images/favicon-192.png">
   <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
-  <link rel="stylesheet" href="../css/style.css?v=2027010104">
+  <link rel="stylesheet" href="../css/style.css?v=2027010105">
 </head>
 <body>
 
@@ -852,7 +852,7 @@ def build_index_html(spots: list) -> str:
   </main>
 
 {STATIC_FOOTER}
-  <script src="../js/common.js?v=2027010104"></script>
+  <script src="../js/common.js?v=2027010105"></script>
   <script>
     renderHeader('spots');
     renderFooter();

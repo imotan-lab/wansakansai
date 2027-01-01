@@ -1592,9 +1592,7 @@ body.sheet-open {
 .danger-card-type {
   display: inline-block;
   font-size: 0.8125rem;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background: #FDECEA;
+  font-weight: 700;
   color: var(--color-danger);
   margin-bottom: 8px;
 }
@@ -1611,7 +1609,7 @@ body.sheet-open {
   gap: 8px;
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #f0e0dc;
+  border-top: 1px solid var(--color-border);
 }
 
 .danger-spot-link {
